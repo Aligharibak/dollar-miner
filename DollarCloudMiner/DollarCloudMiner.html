@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DollarCloud | 10-Language Auto-Miner & Revenue Share Mini App</title>
+    
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter, Vazirmatn (FA), Cairo (AR), Noto Sans Devanagari (HI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@500;700;800&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Vazirmatn', 'Cairo', 'Noto Sans Devanagari', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#06080d',
+                        cardBg: '#0f1422',
+                        cardBorder: '#1e283d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: #06080d;
+            color: #f8fafc;
+            font-family: 'Inter', 'Vazirmatn', 'Cairo', 'Noto Sans Devanagari', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Quantum Dollar Reactor Animations */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes reactorPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 
+                    0 0 36px rgba(16, 185, 129, 0.42),
+                    0 0 18px rgba(245, 158, 11, 0.35),
+                    inset 0 4px 12px rgba(255, 255, 255, 0.65),
+                    inset 0 -8px 20px rgba(6, 78, 59, 0.95);
+            }
+            50% {
+                transform: scale(1.035);
+                box-shadow: 
+                    0 0 56px rgba(16, 185, 129, 0.72),
+                    0 0 28px rgba(245, 158, 11, 0.55),
+                    inset 0 4px 14px rgba(255, 255, 255, 0.85),
+                    inset 0 -8px 20px rgba(6, 78, 59, 0.95);
+            }
+        }
+
+        .orbit-cw { animation: spinSlow 16s linear infinite; }
+        .orbit-ccw { animation: spinReverse 11s linear infinite; }
+        .orbit-turbo { animation-duration: 3s !important; }
+
+        .quantum-dollar-core {
+            background: radial-gradient(circle at 30% 25%, #fef08a 0%, #f59e0b 36%, #059669 78%, #022c22 100%);
+            animation: reactorPulse 2.8s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #06080d; }
+        ::-webkit-scrollbar-thumb { background: #1e283d; border-radius: 9999px; }
+
+        .glass-card {
+            background: rgba(15, 20, 34, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-24">
+
+    <!-- Private Beta Access Lock Screen (Active until public launch) -->
+    <div id="private-beta-lock" class="fixed inset-0 z-[100] bg-[#06080d] flex flex-col items-center justify-center p-6 text-center hidden">
+        <div class="w-16 h-16 rounded-3xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-4 shadow-lg">
+            <i data-lucide="lock" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-lg font-black text-white">Private Beta Testing</h2>
+        <p class="text-xs text-slate-400 mt-2 max-w-xs leading-relaxed">
+            This mini app is currently in private developer testing. Public access will open soon!
+        </p>
+        <div class="mt-4 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400">
+            Your ID: <span id="locked-viewer-id" class="text-cyan-400 font-bold">Unknown</span>
+        </div>
+    </div>
+
+    <!-- Top Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ========================================== -->
+    <!-- TOP HEADER: PROFILE, 10-LANG PICKER & CASH -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-30 glass-card border-b border-slate-800/80 px-3 py-2.5">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-1.5">
+            <!-- User Info & Hashrate -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="relative shrink-0">
+                    <div id="user-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-400 to-amber-400 flex items-center justify-center font-black text-slate-950 shadow-md text-sm">
+                        M
+                    </div>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#0f1422] rounded-full animate-pulse"></span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                        <span id="user-name" class="font-bold text-xs text-white truncate max-w-[78px]">Miner</span>
+                        <span id="miner-level-badge" class="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                            Lv.1
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-cyan-400 font-bold flex items-center gap-1 mt-0.5 truncate">
+                        <i data-lucide="cpu" class="w-3 h-3 shrink-0"></i>
+                        <span id="header-hashrate">15 GH/s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: 10-Language Switcher + Live Balance -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="relative">
+                    <button id="lang-menu-btn" onclick="toggleLangMenu()" type="button" class="h-9 px-2 rounded-xl bg-slate-900/95 border border-slate-700/80 hover:border-emerald-500/50 flex items-center gap-1 text-xs font-bold text-slate-200 transition">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span id="current-lang-label">EN</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+                    </button>
+                    <!-- 10-Language Grid Dropdown -->
+                    <div id="lang-dropdown" class="hidden absolute top-11 ltr:right-0 rtl:left-0 w-64 glass-card border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 grid grid-cols-2 gap-1">
+                        <button onclick="setLanguage('en')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="en">
+                            <span>🇺🇸 English</span><span class="lang-check text-emerald-400">✓</span>
+                        </button>
+                        <button onclick="setLanguage('fa')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="fa">
+                            <span>🇮🇷 فارسی</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('ru')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="ru">
+                            <span>🇷🇺 Русский</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('es')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="es">
+                            <span>🇪🇸 Español</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('ar')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="ar">
+                            <span>🇸🇦 العربية</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('tr')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="tr">
+                            <span>🇹🇷 Türkçe</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('pt')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="pt">
+                            <span>🇧🇷 Português</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('fr')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="fr">
+                            <span>🇫🇷 Français</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('de')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="de">
+                            <span>🇩🇪 Deutsch</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                        <button onclick="setLanguage('hi')" class="lang-opt px-2.5 py-1.5 rounded-xl text-xs font-bold hover:bg-white/10 flex items-center justify-between text-white" data-lang="hi">
+                            <span>🇮🇳 हिन्दी</span><span class="lang-check text-emerald-400 hidden">✓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Balance Pill -->
+                <div class="bg-slate-900/95 border border-emerald-500/30 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 shadow-inner">
+                    <div class="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-300 via-amber-300 to-emerald-600 flex items-center justify-center text-slate-950 font-black text-xs shadow">
+                        $
+                    </div>
+                    <div>
+                        <div id="header-coin-balance" class="font-black text-xs text-amber-400 leading-none">0</div>
+                        <div id="header-usd-balance" class="text-[9px] text-emerald-400 font-bold mt-0.5 leading-none">$0.000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT AREA (5 TABS)                 -->
+    <!-- ========================================== -->
+    <main class="flex-1 w-full max-w-md mx-auto px-4 pt-3.5">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: QUANTUM AUTO-MINER                  -->
+        <!-- ========================================== -->
+        <section id="tab-miner" class="tab-content space-y-3.5">
+
+            <!-- Miner Level Progress & 55% Revenue Share Badge -->
+            <div class="glass-card rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <div class="flex items-center gap-1.5 font-extrabold text-white">
+                        <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="miner-rank-title">Cloud Node • Level 1</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold text-[10px]" data-i18n="rev_share_badge">
+                        55% User Revenue Share
+                    </span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="level-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 20%;"></div>
+                </div>
+            </div>
+            
+            <!-- Live Hashrate Yield Stats (Per Sec / Per Hour / Est 24h) -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="glass-card rounded-2xl p-2 text-center">
+                    <div class="text-[10px] text-slate-400" data-i18n="yield_sec">Per Second</div>
+                    <div class="text-xs font-extrabold text-emerald-400 mt-0.5 font-mono" id="stat-yield-sec">+0.0004 pts</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2 text-center">
+                    <div class="text-[10px] text-slate-400" data-i18n="yield_hour">Per Hour</div>
+                    <div class="text-xs font-extrabold text-amber-400 mt-0.5 font-mono" id="stat-yield-hour">+1.50 pts</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2 text-center">
+                    <div class="text-[10px] text-slate-400" data-i18n="yield_day">Est. 24h USD</div>
+                    <div class="text-xs font-extrabold text-cyan-400 mt-0.5 font-mono" id="stat-yield-day">$0.0036</div>
+                </div>
+            </div>
+
+            <!-- Turbo Boost (1.5x Speed Multiplier via Ad) -->
+            <div class="glass-card rounded-2xl px-3.5 py-2.5 border-cyan-500/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="flame" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">
+                            <span data-i18n="boost_label">Turbo Boost:</span>
+                            <span id="boost-state-text" class="text-slate-400 font-extrabold">Inactive</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 truncate" id="boost-sub-text" data-i18n="boost_hint">1.5x Mining Speed for 15 mins</div>
+                    </div>
+                </div>
+                <button onclick="activateTurboBoostAd()" id="btn-turbo-boost" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-[11px] shrink-0 active:scale-95 transition" data-i18n="btn_turbo_ad">
+                    1.5x Speed (Ad)
+                </button>
+            </div>
+
+            <!-- Central 3D Quantum Dollar Mining Reactor -->
+            <div class="relative flex flex-col items-center justify-center py-2">
+                <div class="absolute w-60 h-60 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute w-40 h-40 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="relative w-52 h-52 flex items-center justify-center">
+                    <div id="ring-outer" class="absolute inset-0 rounded-full border-2 border-dashed border-emerald-400/35 orbit-cw pointer-events-none"></div>
+                    <div id="ring-inner" class="absolute inset-3 rounded-full border border-dotted border-amber-400/45 orbit-ccw pointer-events-none"></div>
+
+                    <div class="quantum-dollar-core w-40 h-40 rounded-full flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute -top-8 -left-8 w-32 h-32 bg-white/25 rounded-full blur-md pointer-events-none"></div>
+
+                        <svg viewBox="0 0 220 220" class="w-36 h-36 drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]">
+                            <defs>
+                                <linearGradient id="goldBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="50%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#92400e"/>
+                                </linearGradient>
+                                <radialGradient id="emeraldCore" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#34d399"/>
+                                    <stop offset="55%" stop-color="#059669"/>
+                                    <stop offset="100%" stop-color="#022c22"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="110" cy="110" r="102" fill="none" stroke="url(#goldBevel)" stroke-width="6"/>
+                            <circle cx="110" cy="110" r="93" fill="url(#emeraldCore)" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 4"/>
+                            <text x="110" y="39" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900" letter-spacing="2.2">QUANTUM RIG</text>
+                            <text x="110" y="191" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="800" letter-spacing="2">AUTO MINING</text>
+                            <text x="110" y="143" text-anchor="middle" fill="#022c22" font-size="104" font-weight="900" font-family="Inter, sans-serif" opacity="0.45" transform="translate(3, 4)">$</text>
+                            <text x="110" y="143" text-anchor="middle" fill="url(#goldBevel)" stroke="#fef9c3" stroke-width="1.5" font-size="104" font-weight="900" font-family="Inter, sans-serif">$</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Mined Vault with Capacity Progress Bar, Timer & 1x / 2x Ad Claim -->
+            <div class="glass-card rounded-3xl p-4 border-emerald-500/30 space-y-3 shadow-xl">
+                <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-bold text-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span data-i18n="vault_title">Mined Vault</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-amber-300 font-bold" id="vault-timer-text">
+                        00:00:00
+                    </span>
+                </div>
+
+                <!-- Vault Fill Progress Bar -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span data-i18n="vault_cap_label">6h Vault Capacity:</span>
+                        <span id="vault-cap-numbers" class="font-mono text-slate-300">0.00 / 9.00 pts</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5">
+                        <div id="vault-fill-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full transition-all duration-200" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Real-time Counter -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+                    <div id="unclaimed-coins-display" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-300 to-emerald-400 font-mono tracking-tight">
+                        0.00000
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center justify-center gap-1.5">
+                        <span data-i18n="vault_usd_val">Value:</span>
+                        <span id="unclaimed-usd-display" class="text-emerald-400 font-bold font-mono">$0.000000</span>
+                    </div>
+                </div>
+
+                <!-- Real-time Counter -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+                    <div id="unclaimed-coins-display" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-300 to-emerald-400 font-mono tracking-tight">
+                        0.0000
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center justify-center gap-1.5">
+                        <span data-i18n="vault_usd_val">Value:</span>
+                        <span id="unclaimed-usd-display" class="text-emerald-400 font-bold font-mono">$0.00000</span>
+                    </div>
+                </div>
+
+                <!-- Claim Buttons -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="claimMinedRewards(1)" class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                        <span data-i18n="btn_claim_1x">Claim (1x)</span>
+                    </button>
+                    <button onclick="claimMinedWith2xAd()" class="py-3 px-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+                        <i data-lucide="tv" class="w-4 h-4"></i>
+                        <span data-i18n="btn_claim_2x">2x Claim (Ad)</span>
+                    </button>
+                </div>
+
+                <button onclick="switchTab('shop')" class="w-full py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="btn_goto_shop">Buy or Upgrade Hashrate Power (GH/s) →</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: POWER SHOP (18%-25% MONTHLY ROI)    -->
+        <!-- ========================================== -->
+        <section id="tab-shop" class="tab-content hidden space-y-5">
+            
+            <!-- Free Ad-Boosted +1 GH/s Permanent Power (Up to 50 GH/s Free Cap) -->
+            <div class="rounded-3xl bg-gradient-to-br from-cyan-500/15 via-emerald-900/20 to-slate-900 border border-cyan-500/40 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-black bg-cyan-400 text-slate-950 px-2.5 py-0.5 rounded-full mb-1.5">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            <span data-i18n="shop_sec_a_badge">FREE AD POWER</span>
+                        </span>
+                        <h2 class="text-sm font-black text-white" data-i18n="shop_sec_a_title">Watch Ad → +1 GH/s Permanent Power</h2>
+                        <p class="text-[11px] text-slate-300 mt-1" data-i18n="shop_sec_a_desc">
+                            Boost your permanent cloud mining speed (+1 GH/s, up to 50 GH/s free cap) and 6h vault capacity by watching sponsored ads!
+                        </p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
+                        <i data-lucide="play-circle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-300 bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span data-i18n="free_gh_cap_label">Free Ad Power Progress:</span>
+                    <span id="free-ad-gh-progress" class="font-mono font-bold text-cyan-400">0 / 40 GH/s</span>
+                </div>
+                <button onclick="watchAdForPermanentHashrate()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/20 active:scale-95 transition">
+                    <i data-lucide="tv" class="w-4 h-4"></i>
+                    <span data-i18n="btn_ad_perm_gh">Watch Ad (+1 GH/s Forever)</span>
+                </button>
+            </div>
+
+            <!-- Coin-Based Hardware Upgrades -->
+            <div class="space-y-2.5">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                    <i data-lucide="server" class="w-4 h-4 text-emerald-400"></i>
+                    <span data-i18n="shop_sec_b_title">Hardware Upgrades (Mined Points)</span>
+                </h3>
+                <div id="rigs-shop-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- VIP Direct Purchase Packages (18%-25% Monthly Yield, 140% Total Cap) -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                        <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
+                        <span data-i18n="shop_sec_c_title">VIP Power Packs (18%–25% Monthly)</span>
+                    </h3>
+                    <span class="text-[10px] text-amber-400 font-bold" data-i18n="cap_140_badge">140% Return Cap</span>
+                </div>
+                <div id="vip-packs-container" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: TASKS & REWARDED ADS                -->
+        <!-- ========================================== -->
+        <section id="tab-tasks" class="tab-content hidden space-y-5">
+            
+            <!-- Rewarded Ad Card (Realistic eCPM Aligned: +15 Pts = $0.0015 + 2h Boost) -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500/20 via-amber-900/25 to-slate-900 border border-emerald-500/40 p-4 shadow-xl">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full mb-2">
+                            <i data-lucide="dollar-sign" class="w-3 h-3"></i>
+                            <span data-i18n="ad_badge">55% Ad Revenue Share</span>
+                        </span>
+                        <h2 class="text-base font-black text-white" data-i18n="ad_card_title">Watch Ad → +15 Pts ($0.0015) + 2 GH/s</h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed" data-i18n="ad_card_desc">
+                            Earn +15 points ($0.0015 revenue share credited to Pending 14d Verification) PLUS a +2 GH/s speed boost for 2 hours!
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 text-emerald-400">
+                        <i data-lucide="clapperboard" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Temporary Ad Hashrate Boost Status -->
+                <div class="mt-3 px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400" data-i18n="temp_ad_gh_label">Active Ad Boost Power:</span>
+                    <span id="temp-ad-gh-status" class="font-mono font-bold text-cyan-400">+0 GH/s (Inactive)</span>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ad_daily_limit">Today's Ad Slots:</div>
+                        <div class="text-sm font-black text-white mt-0.5">
+                            <span id="ads-watched-today" class="text-emerald-400">0</span> / 20 <span data-i18n="ad_unit">Ads</span>
+                        </div>
+                    </div>
+                    <button onclick="startRevenueShareAd()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 active:scale-95 transition">
+                        <i data-lucide="tv" class="w-4 h-4"></i>
+                        <span data-i18n="btn_watch_ad">Watch Ad (+15 Pts)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daily Check-in Streak -->
+            <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                        <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-400"></i>
+                        <span data-i18n="daily_title">Daily Check-in Reward</span>
+                    </h3>
+                    <span id="checkin-status-badge" class="text-[11px] text-emerald-400 font-bold">Ready</span>
+                </div>
+                <div id="daily-streak-grid" class="grid grid-cols-7 gap-1.5 mb-3"></div>
+                <button onclick="claimDailyCheckin()" id="btn-claim-daily" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95">
+                    Claim Today's Reward
+                </button>
+            </div>
+
+            <!-- Social & Channel Missions -->
+            <div class="space-y-2.5">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-cyan-400"></i>
+                    <span data-i18n="tasks_list_title">Social & Channel Missions</span>
+                </h3>
+                <div id="tasks-list-container" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: REFERRALS                           -->
+        <!-- ========================================== -->
+        <section id="tab-referrals" class="tab-content hidden space-y-5">
+            
+            <div class="glass-card rounded-3xl p-4 border-cyan-500/30 relative overflow-hidden">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-black text-white" data-i18n="ref_banner_title">Invite Friends = +15 GH/s + Commissions</h2>
+                        <p class="text-xs text-slate-300 mt-0.5" data-i18n="ref_banner_desc">
+                            Get +15 GH/s per friend, 10% of their mined coins, and 5% of any power packs they purchase!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mt-4">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+                        <div class="text-[10px] text-slate-400" data-i18n="ref_box1_title">Invite Bonus</div>
+                        <div class="text-sm font-black text-cyan-400 mt-1">+2 GH/s</div>
+                        <div class="text-[9px] text-slate-500 mt-0.5" data-i18n="ref_box1_sub">Permanent power</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+                        <div class="text-[10px] text-slate-400" data-i18n="ref_box2_title">Mining Share</div>
+                        <div class="text-sm font-black text-amber-400 mt-1">10%</div>
+                        <div class="text-[9px] text-slate-500 mt-0.5" data-i18n="ref_box2_sub">Of their output</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+                        <div class="text-[10px] text-slate-400" data-i18n="ref_box3_title">Power Buy</div>
+                        <div class="text-sm font-black text-emerald-400 mt-1">5%</div>
+                        <div class="text-[9px] text-slate-500 mt-0.5" data-i18n="ref_box3_sub">Of pack purchases</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyable Invite Link & Test Invite Button -->
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-slate-300" data-i18n="ref_link_label">Your Personal Invite Link:</div>
+                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2">
+                    <input id="ref-link-input" type="text" readonly value="https://t.me/DollarCloudBot/app?startapp=ref_849201" class="bg-transparent text-xs text-cyan-400 w-full focus:outline-none px-1 font-mono" dir="ltr">
+                    <button onclick="copyReferralLink()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0 flex items-center gap-1 active:scale-95 transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="btn_copy">Copy</span>
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="shareReferralTelegram()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/20 active:scale-95 transition">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span data-i18n="btn_share_tg">Share on Telegram</span>
+                    </button>
+                    <button onclick="simulateFakeReferral()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-bold text-xs flex items-center gap-1 active:scale-95 transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span data-i18n="btn_test_ref">Test Invite</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Invited Friends List -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-white">
+                        <span data-i18n="ref_friends_list">Invited Friends</span> (<span id="ref-count">0</span>)
+                    </h3>
+                    <span class="text-xs text-cyan-400 font-bold">
+                        <span data-i18n="ref_total_gh">Bonus Power:</span> +<span id="ref-total-gh">0</span> GH/s
+                    </span>
+                </div>
+                <div id="referrals-list-container" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: WALLET (AVAILABLE VS PENDING)       -->
+        <!-- ========================================== -->
+        <section id="tab-wallet" class="tab-content hidden space-y-5">
+            
+            <!-- Available vs Pending Settlement Balance Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-[#151c2e] to-slate-900 border border-emerald-500/30 p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400" data-i18n="wallet_avail_bal">Available for Withdrawal</span>
+                    <span class="text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                        10,000 Pts = $1.00
+                    </span>
+                </div>
+                
+                <div class="flex items-baseline justify-between">
+                    <div>
+                        <div class="text-3xl font-black text-white tracking-tight" id="wallet-usd-display">$0.000</div>
+                        <div class="text-xs text-amber-400 font-bold mt-1">
+                            <span data-i18n="wallet_equiv_pts">Verified Points:</span> <span id="wallet-coin-display">0</span>
+                        </div>
+                    </div>
+                    <div class="ltr:text-right rtl:text-left">
+                        <div class="text-xs text-slate-400" data-i18n="wallet_ton_equiv">TON Rate</div>
+                        <div class="text-sm font-extrabold text-cyan-400 mt-0.5" id="wallet-ton-display">0.000 TON</div>
+                    </div>
+                </div>
+
+                <!-- Settlement-Protected Pending Verification (14d) Balance Box -->
+                <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <div>
+                            <div class="text-[11px] font-bold text-amber-300" data-i18n="wallet_pending_title">Pending Verification (14d)</div>
+                            <div class="text-[10px] text-slate-400" id="wallet-pending-pts-sub">0 pts ($0.0000) • Clears after ad network payout</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-black text-amber-400 font-mono" id="wallet-pending-usd">$0.000</div>
+                        <button onclick="simulateClearPendingBalance()" class="text-[10px] text-cyan-400 hover:underline font-bold" data-i18n="btn_clear_demo">
+                            Simulate 14d Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Monthly Free User Earnings Cap ($2.00 / Month) -->
+                <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-slate-400 flex items-center gap-1">
+                            <i data-lucide="lock" class="w-3 h-3 text-cyan-400"></i>
+                            <span data-i18n="free_monthly_cap_label">Monthly Free User Cap ($2.00/mo):</span>
+                        </span>
+                        <span class="font-mono font-bold text-cyan-400" id="free-monthly-cap-text">$0.000 / $2.00</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="free-monthly-cap-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-300" style="width: 1%;"></div>
+                    </div>
+                </div>
+
+                <!-- Minimum Withdrawal Progress Bar ($5.00 Min) -->
+                <div class="pt-1 border-t border-slate-800">
+                    <div class="flex justify-between text-[11px] mb-1.5">
+                        <span class="text-slate-400" data-i18n="wallet_min_prog">Min. Withdrawal ($5.00):</span>
+                        <span class="text-white font-bold" id="withdraw-progress-text">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-0.5">
+                        <div id="withdraw-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connect Wallet & Withdrawal Form -->
+            <div class="glass-card rounded-2xl p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                        <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+                        <span data-i18n="wallet_payout_title">Request Withdrawal</span>
+                    </h3>
+                    <button onclick="connectMockTonWallet()" id="btn-connect-ton" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold hover:bg-cyan-500/30 transition" data-i18n="btn_connect_ton">
+                        Connect TON Wallet
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" data-i18n="wallet_net_label">Payout Network:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectNetwork('TON')" id="net-btn-TON" class="py-2 px-3 rounded-xl border border-cyan-500 bg-cyan-500/15 text-cyan-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                            <span>TON Network</span>
+                        </button>
+                        <button type="button" onclick="selectNetwork('USDT-TRC20')" id="net-btn-USDT" class="py-2 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                            <span>USDT (TRC20)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" data-i18n="wallet_addr_label">Wallet Address:</label>
+                    <input id="wallet-address-input" type="text" placeholder="e.g. UQBx7... or TRC20 address" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-white font-mono focus:outline-none" dir="ltr">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <label class="text-slate-400" data-i18n="wallet_amt_label">Amount (USD):</label>
+                        <button type="button" onclick="fillMaxWithdraw()" class="text-emerald-400 font-bold hover:underline" data-i18n="btn_max">Max Available</button>
+                    </div>
+                    <input id="withdraw-amount-input" type="number" step="0.01" min="5" placeholder="Min $5.00" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-white font-mono focus:outline-none" dir="ltr">
+                </div>
+
+                <button onclick="submitWithdrawal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition" data-i18n="btn_submit_withdraw">
+                    Submit Withdrawal Request
+                </button>
+            </div>
+
+            <!-- Transaction / Withdrawal History Log -->
+            <div class="space-y-2.5">
+                <h3 class="text-sm font-extrabold text-white" data-i18n="wallet_history_title">Transaction History</h3>
+                <div id="withdrawal-history-container" class="space-y-2"></div>
+            </div>
+
+            <!-- Demo Reset Footer -->
+            <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
+                <span data-i18n="demo_footer">10-Language Cloud Miner Preview</span>
+                <button onclick="resetDemoData()" class="text-rose-400 hover:text-rose-300 underline font-medium" data-i18n="btn_reset_demo">
+                    Reset Demo Data
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SIMULATED 5-SECOND VIDEO AD MODAL          -->
+    <!-- ========================================== -->
+    <div id="ad-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex-col items-center justify-center p-5">
+        <div class="w-full max-w-sm glass-card border border-emerald-500/40 rounded-3xl p-6 text-center space-y-5 relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span data-i18n="ad_modal_badge">Sponsored Video Ad (5s)</span>
+            </div>
+
+            <div class="w-full h-40 rounded-2xl bg-gradient-to-tr from-emerald-950 via-teal-900 to-amber-900/40 border border-white/10 flex flex-col items-center justify-center p-4 relative">
+                <i data-lucide="cpu" class="w-12 h-12 text-cyan-400 animate-bounce mb-2"></i>
+                <div class="font-black text-white text-base" data-i18n="ad_modal_sponsor">TON Cloud Mining & DeFi</div>
+                <div class="text-xs text-slate-300 mt-1" data-i18n="ad_modal_sub">Earn 55% ad revenue share & upgrade your rig!</div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-sm font-bold text-white" id="ad-countdown-text">Please wait 5s...</div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="ad-progress-bar" class="h-full bg-emerald-400 transition-all duration-1000 ease-linear" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <button id="btn-claim-ad-reward" disabled onclick="completeCurrentAdAction()" class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-black text-xs transition">
+                Playing advertisement...
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIP CHECKOUT MODAL (TON / STARS)           -->
+    <!-- ========================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex-col items-center justify-center p-5">
+        <div class="w-full max-w-sm glass-card border border-amber-500/40 rounded-3xl p-6 space-y-4 relative">
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-black">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="checkout_badge">VIP Power Activation</span>
+                </span>
+                <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-center space-y-1">
+                <div id="checkout-pack-name" class="text-base font-black text-white">Starter Pack</div>
+                <div id="checkout-pack-gh" class="text-2xl font-black text-cyan-400">+250 GH/s</div>
+                <div id="checkout-pack-roi" class="text-xs text-emerald-400 font-bold">18% Monthly Yield (~$0.90/mo • 140% Cap)</div>
+                <div id="checkout-pack-price" class="text-xs text-amber-400 font-bold mt-1">$4.99 / 0.91 TON</div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="confirmVipPurchase('TON')" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                    <i data-lucide="gem" class="w-4 h-4"></i>
+                    <span data-i18n="btn_pay_ton">Pay with TON Wallet (Demo)</span>
+                </button>
+                <button onclick="confirmVipPurchase('STARS')" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                    <i data-lucide="star" class="w-4 h-4"></i>
+                    <span data-i18n="btn_pay_stars">Pay with Telegram Stars (Demo)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION BAR (5 TABS)             -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 glass-card border-t border-slate-800/90 px-1.5 py-2">
+        <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+            <button onclick="switchTab('miner')" id="nav-miner" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-400 bg-emerald-500/10 transition">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+                <span class="text-[10px] font-extrabold mt-1" data-i18n="nav_miner">Miner</span>
+            </button>
+
+            <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition relative">
+                <span class="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-amber-400"></span>
+                <i data-lucide="zap" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1" data-i18n="nav_shop">Power Shop</span>
+            </button>
+
+            <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1" data-i18n="nav_tasks">Tasks & Ads</span>
+            </button>
+
+            <button onclick="switchTab('referrals')" id="nav-referrals" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1" data-i18n="nav_referrals">Referrals</span>
+            </button>
+
+            <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1" data-i18n="nav_wallet">Wallet</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 10-LANGUAGE I18N & CLOUD MINER ENGINE      -->
+    <!-- ========================================== -->
+    <script>
+        /**
+         * 10-LANGUAGE DICTIONARY (English Default, Persian, Russian, Spanish, Arabic, Turkish, Portuguese, French, German, Hindi)
+         */
+        const EN_BASE = {
+            dir: 'ltr', code: 'EN', defaultUser: 'Miner',
+            rev_share_badge: '55% User Revenue Share',
+            yield_sec: 'Per Second', yield_hour: 'Per Hour', yield_day: 'Est. 24h USD',
+            boost_label: 'Turbo Boost:', boost_inactive: 'Inactive', boost_active: '1.5x Speed Active',
+            boost_cooldown: 'Cooldown',
+            boost_hint: '1.5x Mining Speed for 15 mins', btn_turbo_ad: '1.5x Speed (Ad)',
+            vault_title: 'Mined Vault (6h Cap)', vault_cap_label: '6h Vault Capacity:', vault_usd_val: 'Value:',
+            btn_claim_1x: 'Claim (1x)', btn_claim_2x: '2x Claim (Ad)',
+            btn_goto_shop: 'Buy or Upgrade Hashrate Power (GH/s) →',
+            shop_sec_a_badge: 'FREE AD POWER',
+            shop_sec_a_title: 'Watch Ad → +1 GH/s Permanent Power',
+            shop_sec_a_desc: 'Boost your permanent cloud mining speed (+1 GH/s, up to 50 GH/s free cap) and 6h vault capacity by watching sponsored ads!',
+            free_gh_cap_label: 'Free Ad Power Progress:',
+            btn_ad_perm_gh: 'Watch Ad (+1 GH/s Forever)',
+            shop_sec_b_title: 'Hardware Upgrades (Mined Points)',
+            shop_sec_c_title: 'VIP Power Packs (18%–25% Monthly)',
+            cap_140_badge: '140% Return Cap',
+            rig_1_name: 'Cloud Node v1', rig_1_desc: '+2 GH/s & +1.80 Vault Cap (6h)',
+            rig_2_name: 'ASIC Miner S21', rig_2_desc: '+10 GH/s & +9.00 Vault Cap (6h)',
+            rig_3_name: 'Quantum Blade', rig_3_desc: '+45 GH/s & +40.50 Vault Cap (6h)',
+            pack_1_name: 'Starter Node Pack', pack_2_name: 'Pro Rig Pack', pack_3_name: 'Datacenter Cluster',
+            roi_label: '{pct}% Monthly', owned_prefix: 'Owned:',
+            ad_badge: '55% Ad Revenue Share',
+            ad_card_title: 'Watch Ad → +15 Pts ($0.0015) + 2 GH/s',
+            ad_card_desc: 'Earn +15 points ($0.0015 revenue share credited to Pending 14d Verification) PLUS a +2 GH/s speed boost for 2 hours!',
+            temp_ad_gh_label: 'Active Ad Boost Power:',
+            ad_daily_limit: "Today's Ad Slots:", ad_unit: 'Ads', btn_watch_ad: 'Watch Ad (+15 Pts)',
+            daily_title: 'Daily Check-in Reward', daily_ready: 'Ready', daily_done: 'Completed', daily_day: 'Day',
+            btn_claim_daily: 'Claim Day {day} (+{pts} Pts)', btn_claimed_daily: 'Claimed Today ✓',
+            tasks_list_title: 'Social & Channel Missions',
+            task_tg_channel: 'Join Official Telegram Channel',
+            task_tg_news: 'Join Payouts & News Channel',
+            task_follow_x: 'Follow Official X (Twitter)',
+            task_invite_3: 'Invite at least 3 active miners',
+            btn_task_start: 'Start', btn_task_verify: 'Verify & Claim', btn_task_done: 'Done ✓',
+            ref_banner_title: 'Invite Friends = +2 GH/s + Commissions',
+            ref_banner_desc: 'Get +2 GH/s per verified friend, 10% of their mined points, and 5% of any power packs they purchase!',
+            ref_box1_title: 'Invite Bonus', ref_box1_sub: 'Permanent power',
+            ref_box2_title: 'Mining Share', ref_box2_sub: 'Of their output',
+            ref_box3_title: 'Power Buy', ref_box3_sub: 'Of pack purchases',
+            ref_link_label: 'Your Personal Invite Link:', btn_copy: 'Copy',
+            btn_share_tg: 'Share on Telegram', btn_test_ref: 'Test Invite',
+            ref_friends_list: 'Invited Friends', ref_total_gh: 'Bonus Power:',
+            ref_empty: 'No friends invited yet. Share your link!',
+            wallet_avail_bal: 'Available for Withdrawal', wallet_equiv_pts: 'Verified Points:', wallet_ton_equiv: 'TON Rate',
+            wallet_pending_title: 'Pending Verification (14d)',
+            btn_clear_demo: 'Simulate 14d Clear',
+            free_monthly_cap_label: 'Monthly Free User Cap ($2.00/mo):',
+            wallet_min_prog: 'Min. Withdrawal ($5.00):', wallet_payout_title: 'Request Withdrawal',
+            btn_connect_ton: 'Connect TON Wallet', wallet_net_label: 'Payout Network:',
+            wallet_addr_label: 'Wallet Address:', wallet_addr_ph: 'e.g. UQBx7... or TRC20 address',
+            wallet_amt_label: 'Amount (USD):', btn_max: 'Max Available', wallet_amt_ph: 'Min $5.00',
+            btn_submit_withdraw: 'Submit Withdrawal Request',
+            wallet_history_title: 'Transaction History', wallet_no_tx: 'No transactions yet.',
+            status_paid: 'Paid', status_pending: 'Pending',
+            demo_footer: '10-Language Production-Rate Cloud Miner', btn_reset_demo: 'Reset Demo Data',
+            ad_modal_badge: 'Sponsored Video Ad (5s)', ad_modal_sponsor: 'TON Cloud Mining & DeFi',
+            ad_modal_sub: 'Earn 55% ad revenue share & upgrade your rig!',
+            ad_countdown: 'Playing ad ({sec}s)...', ad_wait_btn: 'Please wait {sec}s...',
+            ad_finished: 'Ad completed! Claim reward:',
+            ad_claim_claim2x: 'Claim 2x Mined Vault (to 14d Pending)',
+            ad_claim_turbo: 'Activate 1.5x Speed (15m)',
+            ad_claim_perm_gh: 'Claim +1 GH/s Permanent Power',
+            ad_claim_rev_share: 'Claim +15 Pts ($0.0015) + 2 GH/s (2h)',
+            checkout_badge: 'VIP Power Activation',
+            btn_pay_ton: 'Pay with TON Wallet (Demo)', btn_pay_stars: 'Pay with Telegram Stars (Demo)',
+            nav_miner: 'Miner', nav_shop: 'Power Shop', nav_tasks: 'Tasks & Ads', nav_referrals: 'Referrals', nav_wallet: 'Wallet',
+            toast_nothing_claim: 'Wait for your rig to mine at least 0.01 points!',
+            toast_claimed: 'Claimed +{pts} pts to Pending Verification (14d)!',
+            toast_turbo_ok: '1.5x Turbo Speed activated for 15 mins!',
+            toast_turbo_cd: 'Turbo Boost is on cooldown. Please wait!',
+            toast_no_coins: 'Not enough verified points for this upgrade!',
+            toast_rig_bought: 'Upgraded {name}! +{gh} GH/s added!',
+            toast_vip_bought: 'VIP Pack Activated! +{gh} GH/s ({pct}% Monthly Yield, 140% Cap)!',
+            toast_ad_perm_ok: '+1 GH/s permanent mining power added!',
+            toast_free_gh_capped: 'Reached 50 GH/s free ad power cap! Upgrade via rigs or VIP packs.',
+            toast_free_monthly_capped: 'Monthly $2.00 free earnings cap reached! Upgrade VIP power to unlock unlimited earnings.',
+            toast_ad_limit: 'Daily ad limit (20/20) reached.',
+            toast_ad_rev_ok: '+15 pts ($0.0015) added to 14d Pending + 2 GH/s active for 2h!',
+            toast_daily_claimed: 'Daily reward already claimed today.',
+            toast_daily_success: 'Day {day} reward (+{pts} pts) added to 14d Pending!',
+            toast_need_refs: 'Invite at least {count} friends first.',
+            toast_task_verify_hint: 'Complete action, then click "Verify & Claim".',
+            toast_task_done: 'Mission verified! +{pts} pts added to 14d Pending!',
+            toast_copied: 'Invite link copied!',
+            toast_ref_joined: '{name} joined! +2 GH/s & +25 pts added!',
+            toast_ton_connected: 'TON Wallet connected!',
+            toast_pending_cleared: '14d Pending points cleared to Available Balance!',
+            toast_bad_addr: 'Enter a valid wallet address.',
+            toast_min_withdraw: 'Minimum withdrawal is ${min}.',
+            toast_insufficient: 'Insufficient Available USD balance.',
+            toast_withdraw_ok: 'Withdrawal request for ${amt} submitted!',
+            toast_reset_ok: 'Demo data reset to production rates.'
+        };
+
+        const I18N = {
+            en: EN_BASE,
+            fa: {
+                ...EN_BASE, dir: 'rtl', code: 'FA', defaultUser: 'ماینر',
+                rev_share_badge: '۵۵٪ سهم درآمد کاربران',
+                yield_sec: 'در ثانیه', yield_hour: 'در ساعت', yield_day: 'تخمین ۲۴ ساعته',
+                boost_label: 'توربو بوست:', boost_inactive: 'غیرفعال', boost_active: 'سرعت ۱.۵x فعال است',
+                boost_cooldown: 'زمان انتظار',
+                boost_hint: '۱.۵ برابر سرعت ماین به مدت ۱۵ دقیقه', btn_turbo_ad: 'سرعت ۱.۵x (تبلیغ)',
+                vault_title: 'مخزن استخراج (سقف ۶ ساعته)', vault_cap_label: 'ظرفیت ۶ ساعته مخزن:', vault_usd_val: 'ارزش دلاری:',
+                btn_claim_1x: 'برداشت (1x)', btn_claim_2x: 'برداشت ۲ برابر (تبلیغ)',
+                btn_goto_shop: 'خرید و ارتقای قدرت ماینر (GH/s) ←',
+                shop_sec_a_badge: 'قدرت رایگان با تبلیغ',
+                shop_sec_a_title: 'تماشای تبلیغ ← +1 GH/s قدرت دائمی',
+                shop_sec_a_desc: 'با دیدن تبلیغ، قدرت ماین ابری (+1 GH/s تا سقف ۵۰ GH/s رایگان) و ظرفیت مخزن ۶ ساعته خود را افزایش دهید!',
+                free_gh_cap_label: 'سقف قدرت رایگان تبلیغ:',
+                btn_ad_perm_gh: 'تماشای تبلیغ (+1 GH/s دائمی)',
+                shop_sec_b_title: 'ارتقای سخت‌افزار (با امتیاز تاییدشده)',
+                shop_sec_c_title: 'پکیج‌های VIP (۱۸٪ تا ۲۵٪ سود ماهانه)',
+                cap_140_badge: 'سقف بازگشت ۱۴۰٪',
+                rig_1_name: 'نود ابری v1', rig_1_desc: '+2 GH/s و +1.80 ظرفیت مخزن (۶س)',
+                rig_2_name: 'دستگاه ASIC S21', rig_2_desc: '+10 GH/s و +9.00 ظرفیت مخزن (۶س)',
+                rig_3_name: 'سرور کوانتومی', rig_3_desc: '+45 GH/s و +40.50 ظرفیت مخزن (۶س)',
+                pack_1_name: 'پکیج استارتر نود', pack_2_name: 'پکیج حرفه‌ای ریگ', pack_3_name: 'کلاستر دیتاسنتر',
+                roi_label: '{pct}٪ ماهانه', owned_prefix: 'تعداد:',
+                ad_badge: '۵۵٪ تقسیم درآمد تبلیغات',
+                ad_card_title: 'تماشای تبلیغ ← +15 امتیاز ($0.0015) + 2 GH/s',
+                ad_card_desc: 'با دیدن تبلیغ، +15 امتیاز ($0.0015 در انتظار تایید ۱۴ روزه) و +2 GH/s بوست سرعت ۲ ساعته دریافت کنید!',
+                temp_ad_gh_label: 'قدرت بوست تبلیغ فعال:',
+                ad_daily_limit: 'سهمیه تبلیغ امروز:', ad_unit: 'تبلیغ', btn_watch_ad: 'دیدن تبلیغ (+15 امتیاز)',
+                daily_title: 'پاداش حضور روزانه', daily_ready: 'آماده', daily_done: 'تکمیل شد', daily_day: 'روز',
+                btn_claim_daily: 'دریافت روز {day} (+{pts} امتیاز)', btn_claimed_daily: 'امروز دریافت شد ✓',
+                tasks_list_title: 'ماموریت‌های شبکه‌های اجتماعی',
+                task_tg_channel: 'عضویت در کانال رسمی تلگرام',
+                task_tg_news: 'عضویت در کانال پرداخت‌ها و اخبار',
+                task_follow_x: 'دنبال کردن صفحه X (توییتر)',
+                task_invite_3: 'دعوت از حداقل ۳ ماینر فعال',
+                btn_task_start: 'شروع', btn_task_verify: 'تایید و دریافت', btn_task_done: 'انجام شد ✓',
+                ref_banner_title: 'دعوت دوستان = +2 GH/s + پورسانت',
+                ref_banner_desc: 'به ازای هر دوست تاییدشده +2 GH/s قدرت دائمی، ۱۰٪ از ماین او و ۵٪ از خرید پکیج‌هایش را بگیرید!',
+                ref_box1_title: 'پاداش دعوت', ref_box1_sub: 'قدرت دائمی',
+                ref_box2_title: 'سهم استخراج', ref_box2_sub: 'از ماین دوستان',
+                ref_box3_title: 'پورسانت خرید', ref_box3_sub: 'از خرید پکیج',
+                ref_link_label: 'لینک دعوت اختصاصی شما:', btn_copy: 'کپی',
+                btn_share_tg: 'ارسال در تلگرام', btn_test_ref: 'تست دعوت',
+                ref_friends_list: 'دوستان دعوت‌شده', ref_total_gh: 'قدرت هدیه:',
+                ref_empty: 'هنوز دوستی دعوت نکرده‌اید.',
+                wallet_avail_bal: 'موجودی قابل برداشت', wallet_equiv_pts: 'امتیاز تاییدشده:', wallet_ton_equiv: 'نرخ TON',
+                wallet_pending_title: 'در انتظار تایید ۱۴ روزه (تسویه تبلیغ)',
+                btn_clear_demo: 'تست آزادسازی ۱۴ روزه',
+                free_monthly_cap_label: 'سقف درآمد رایگان ماهانه ($2.00):',
+                wallet_min_prog: 'حد نصاب برداشت ($5.00):', wallet_payout_title: 'درخواست برداشت',
+                btn_connect_ton: 'اتصال کیف پول TON', wallet_net_label: 'شبکه پرداخت:',
+                wallet_addr_label: 'آدرس کیف پول:', wallet_amt_label: 'مبلغ (دلار):', btn_max: 'حداکثر',
+                btn_submit_withdraw: 'ثبت درخواست برداشت',
+                wallet_history_title: 'تاریخچه تراکنش‌ها', wallet_no_tx: 'تراکنشی ثبت نشده است.',
+                status_paid: 'پرداخت شده', status_pending: 'در انتظار تایید',
+                demo_footer: 'ماینر ابری ۱۰ زبانه (نرخ واقعی)', btn_reset_demo: 'بازنشانی دمو',
+                btn_pay_ton: 'پرداخت با کیف پول TON (دمو)', btn_pay_stars: 'پرداخت با تلگرام استارز (دمو)',
+                nav_miner: 'ماینر', nav_shop: 'خرید قدرت', nav_tasks: 'تسک و تبلیغ', nav_referrals: 'رفرال', nav_wallet: 'کیف پول'
+            },
+            ru: {
+                ...EN_BASE, dir: 'ltr', code: 'RU', defaultUser: 'Майнер',
+                rev_share_badge: '55% доля дохода игроков',
+                yield_sec: 'В секунду', yield_hour: 'В час', yield_day: 'За 24ч USD',
+                boost_label: 'Турбо Буст:', boost_inactive: 'Неактивен', boost_active: 'Скорость 1.5x активна',
+                boost_hint: '1.5x скорость на 15 мин', btn_turbo_ad: '1.5x Скорость (Ad)',
+                vault_title: 'Хранилище (лимит 6ч)', vault_cap_label: 'Объем за 6ч:', vault_usd_val: 'Стоимость:',
+                btn_claim_1x: 'Забрать (1x)', btn_claim_2x: 'Забрать 2x (Ad)',
+                btn_goto_shop: 'Купить или улучшить мощность (GH/s) →',
+                shop_sec_a_badge: 'БЕСПЛАТНАЯ МОЩНОСТЬ',
+                shop_sec_a_title: 'Реклама → +1 GH/s навсегда',
+                btn_ad_perm_gh: 'Смотреть (+1 GH/s навсегда)',
+                shop_sec_b_title: 'Апгрейд оборудования (за очки)',
+                shop_sec_c_title: 'VIP Пакеты (18%–25% в мес.)',
+                roi_label: '{pct}% в месяц', owned_prefix: 'Куплено:',
+                ad_badge: '55% доля от рекламы',
+                ad_card_title: 'Реклама → +15 очков ($0.0015) + 2 GH/s',
+                btn_watch_ad: 'Смотреть (+15 очков)',
+                daily_title: 'Ежедневный бонус', daily_ready: 'Доступно', daily_done: 'Получено', daily_day: 'День',
+                tasks_list_title: 'Социальные задания',
+                ref_banner_title: 'Друзья = +2 GH/s + Комиссия',
+                btn_copy: 'Копия', btn_share_tg: 'Отправить в Telegram', btn_test_ref: 'Тест друга',
+                ref_friends_list: 'Приглашенные друзья',
+                wallet_avail_bal: 'Доступно к выводу', wallet_pending_title: 'Проверка 14 дней (Реклама)',
+                btn_connect_ton: 'Подключить TON', btn_submit_withdraw: 'Вывести средства',
+                wallet_history_title: 'История транзакций',
+                nav_miner: 'Майнер', nav_shop: 'Магазин', nav_tasks: 'Задания', nav_referrals: 'Друзья', nav_wallet: 'Кошелек'
+            },
+            es: {
+                ...EN_BASE, dir: 'ltr', code: 'ES', defaultUser: 'Minero',
+                rev_share_badge: '55% Reparto al Usuario',
+                yield_sec: 'Por Segundo', yield_hour: 'Por Hora', yield_day: 'Est. 24h USD',
+                boost_label: 'Turbo Boost:', boost_inactive: 'Inactivo', boost_active: 'Velocidad 1.5x Activa',
+                btn_turbo_ad: 'Velocidad 1.5x (Ad)',
+                vault_title: 'Bóveda (Límite 6h)', vault_cap_label: 'Capacidad 6h:', vault_usd_val: 'Valor:',
+                btn_claim_1x: 'Reclamar (1x)', btn_claim_2x: 'Reclamar 2x (Ad)',
+                btn_goto_shop: 'Comprar o Mejorar Potencia (GH/s) →',
+                shop_sec_c_title: 'Paquetes VIP (18%–25% Mensual)',
+                roi_label: '{pct}% Mensual', owned_prefix: 'Tienes:',
+                ad_badge: '55% Ingresos de Anuncios',
+                btn_watch_ad: 'Ver Anuncio (+15 Pts)',
+                daily_title: 'Recompensa Diaria', daily_day: 'Día',
+                tasks_list_title: 'Misiones Sociales',
+                ref_banner_title: 'Invita Amigos = +2 GH/s + Comisiones',
+                btn_copy: 'Copiar', btn_share_tg: 'Compartir en Telegram', btn_test_ref: 'Probar Invitación',
+                wallet_avail_bal: 'Disponible para Retiro', wallet_pending_title: 'Verificación Pendiente (14d)',
+                btn_connect_ton: 'Conectar TON', btn_submit_withdraw: 'Solicitar Retiro',
+                nav_miner: 'Minero', nav_shop: 'Tienda', nav_tasks: 'Tareas', nav_referrals: 'Referidos', nav_wallet: 'Billetera'
+            },
+            ar: {
+                ...EN_BASE, dir: 'rtl', code: 'AR', defaultUser: 'مُعدِّن',
+                rev_share_badge: '٥٥٪ حصة أرباح المستخدم',
+                yield_sec: 'في الثانية', yield_hour: 'في الساعة', yield_day: 'تقدير ٢٤ ساعة',
+                boost_label: 'توربو بوست:', boost_inactive: 'غير نشط', boost_active: 'سرعة 1.5x نشطة',
+                boost_hint: 'سرعة تعدين 1.5x لمدة ١٥ دقيقة', btn_turbo_ad: 'سرعة 1.5x (إعلان)',
+                vault_title: 'خزينة التعدين (حد ٦ ساعات)', vault_cap_label: 'سعة الخزينة (٦س):', vault_usd_val: 'القيمة:',
+                btn_claim_1x: 'جمع (1x)', btn_claim_2x: 'جمع مضاعف 2x (إعلان)',
+                btn_goto_shop: 'شراء أو ترقية قوة التعدين (GH/s) ←',
+                shop_sec_a_badge: 'قوة مجانية بالإعلانات',
+                shop_sec_a_title: 'شاهد إعلان ← +1 GH/s قوة دائمة',
+                btn_ad_perm_gh: 'شاهد إعلان (+1 GH/s للأبد)',
+                shop_sec_b_title: 'ترقية الأجهزة (بالنقاط)',
+                shop_sec_c_title: 'باقات VIP (عائد شهري ١٨٪–٢٥٪)',
+                roi_label: '{pct}٪ شهرياً', owned_prefix: 'المملوك:',
+                ad_badge: '٥٥٪ مشاركة أرباح الإعلانات',
+                ad_card_title: 'شاهد إعلان ← +15 نقطة ($0.0015) + 2 GH/s',
+                btn_watch_ad: 'شاهد إعلان (+15 نقطة)',
+                daily_title: 'مكافأة الدخول اليومي', daily_ready: 'جاهز', daily_done: 'مكتمل', daily_day: 'يوم',
+                tasks_list_title: 'مهام القنوات والتواصل',
+                ref_banner_title: 'ادعُ أصدقاءك = +2 GH/s + عمولات',
+                btn_copy: 'نسخ', btn_share_tg: 'مشاركة عبر تيليجرام', btn_test_ref: 'تجربة دعوة',
+                ref_friends_list: 'الأصدقاء المدعوون',
+                wallet_avail_bal: 'الرصيد المتاح للسحب', wallet_pending_title: 'قيد التحقق لمدة ١٤ يوماً',
+                btn_connect_ton: 'ربط محفظة TON', btn_submit_withdraw: 'إرسال طلب السحب',
+                wallet_history_title: 'سجل المعاملات',
+                nav_miner: 'المعدّن', nav_shop: 'المتجر', nav_tasks: 'المهام', nav_referrals: 'الإحالات', nav_wallet: 'المحفظة'
+            },
+            tr: {
+                ...EN_BASE, dir: 'ltr', code: 'TR', defaultUser: 'Madenci',
+                rev_share_badge: '%55 Kullanıcı Gelir Payı',
+                yield_sec: 'Saniyede', yield_hour: 'Saatte', yield_day: 'Tahmini 24s USD',
+                boost_label: 'Turbo Hız:', boost_inactive: 'Pasif', boost_active: '1.5x Hız Aktif',
+                btn_turbo_ad: '1.5x Hız (Reklam)',
+                vault_title: 'Madencilik Kasası (6s)', vault_cap_label: '6s Kasa Kapasitesi:', vault_usd_val: 'Değer:',
+                btn_claim_1x: 'Topla (1x)', btn_claim_2x: '2x Topla (Reklam)',
+                btn_goto_shop: 'Kazım Gücü Satın Al / Yükselt (GH/s) →',
+                shop_sec_c_title: 'VIP Güç Paketleri (Aylık %18–%25)',
+                roi_label: 'Aylık %{pct}', owned_prefix: 'Sahip:',
+                ad_badge: '%55 Reklam Gelir Payı',
+                btn_watch_ad: 'Reklam İzle (+15 Puan)',
+                daily_title: 'Günlük Giriş Ödülü', daily_day: 'Gün',
+                tasks_list_title: 'Sosyal Görevler',
+                ref_banner_title: 'Arkadaş Davet Et = +2 GH/s + Komisyon',
+                btn_copy: 'Kopyala', btn_share_tg: 'Telegramda Paylaş', btn_test_ref: 'Davet Testi',
+                wallet_avail_bal: 'Çekilebilir Bakiye', wallet_pending_title: '14 Günlük Doğrulama Bekliyor',
+                btn_connect_ton: 'TON Cüzdan Bağla', btn_submit_withdraw: 'Çekim Talebi Gönder',
+                nav_miner: 'Madenci', nav_shop: 'Güç Mağazası', nav_tasks: 'Görevler', nav_referrals: 'Referans', nav_wallet: 'Cüzdan'
+            },
+            pt: {
+                ...EN_BASE, dir: 'ltr', code: 'PT', defaultUser: 'Minerador',
+                rev_share_badge: '55% Divisão de Receita',
+                yield_sec: 'Por Segundo', yield_hour: 'Por Hora', yield_day: 'Est. 24h USD',
+                boost_label: 'Turbo Boost:', boost_inactive: 'Inativo', boost_active: 'Velocidade 1.5x Ativa',
+                btn_turbo_ad: 'Velocidade 1.5x (Ad)',
+                vault_title: 'Cofre Minerado (6h)', vault_cap_label: 'Capacidade 6h:', vault_usd_val: 'Valor:',
+                btn_claim_1x: 'Coletar (1x)', btn_claim_2x: 'Coletar 2x (Ad)',
+                btn_goto_shop: 'Comprar ou Melhorar Potência (GH/s) →',
+                shop_sec_c_title: 'Pacotes VIP (18%–25% Mensal)',
+                roi_label: '{pct}% Mensal', owned_prefix: 'Possui:',
+                ad_badge: '55% Receita de Anúncios',
+                btn_watch_ad: 'Ver Anúncio (+15 Pts)',
+                daily_title: 'Recompensa Diária', daily_day: 'Dia',
+                tasks_list_title: 'Missões Sociais',
+                ref_banner_title: 'Convide Amigos = +2 GH/s + Comissões',
+                btn_copy: 'Copiar', btn_share_tg: 'Compartilhar no Telegram', btn_test_ref: 'Testar Convite',
+                wallet_avail_bal: 'Disponível para Saque', wallet_pending_title: 'Verificação Pendente (14d)',
+                btn_connect_ton: 'Conectar Carteira TON', btn_submit_withdraw: 'Solicitar Saque',
+                nav_miner: 'Minerador', nav_shop: 'Loja', nav_tasks: 'Tarefas', nav_referrals: 'Indicações', nav_wallet: 'Carteira'
+            },
+            fr: {
+                ...EN_BASE, dir: 'ltr', code: 'FR', defaultUser: 'Mineur',
+                rev_share_badge: '55% Partage des Revenus',
+                yield_sec: 'Par Seconde', yield_hour: 'Par Heure', yield_day: 'Est. 24h USD',
+                boost_label: 'Turbo Boost :', boost_inactive: 'Inactif', boost_active: 'Vitesse 1.5x Active',
+                btn_turbo_ad: 'Vitesse 1.5x (Pub)',
+                vault_title: 'Coffre Miné (6h)', vault_cap_label: 'Capacité 6h :', vault_usd_val: 'Valeur :',
+                btn_claim_1x: 'Réclamer (1x)', btn_claim_2x: 'Réclamer 2x (Pub)',
+                btn_goto_shop: 'Acheter ou Améliorer Puissance (GH/s) →',
+                shop_sec_c_title: 'Packs VIP (18%–25% Mensuel)',
+                roi_label: '{pct}% Mensuel', owned_prefix: 'Possédé :',
+                ad_badge: '55% Revenus Publicitaires',
+                btn_watch_ad: 'Voir Pub (+15 Pts)',
+                daily_title: 'Récompense Quotidienne', daily_day: 'Jour',
+                tasks_list_title: 'Missions Sociales',
+                ref_banner_title: 'Invitez des Amis = +2 GH/s + Commissions',
+                btn_copy: 'Copier', btn_share_tg: 'Partager sur Telegram', btn_test_ref: 'Tester Invitation',
+                wallet_avail_bal: 'Disponible au Retrait', wallet_pending_title: 'Vérification en Attente (14j)',
+                btn_connect_ton: 'Connecter TON', btn_submit_withdraw: 'Demander un Retrait',
+                nav_miner: 'Mineur', nav_shop: 'Boutique', nav_tasks: 'Tâches', nav_referrals: 'Parrainage', nav_wallet: 'Portefeuille'
+            },
+            de: {
+                ...EN_BASE, dir: 'ltr', code: 'DE', defaultUser: 'Miner',
+                rev_share_badge: '55% Umsatzbeteiligung',
+                yield_sec: 'Pro Sekunde', yield_hour: 'Pro Stunde', yield_day: '24h Schätzung',
+                boost_label: 'Turbo-Boost:', boost_inactive: 'Inaktiv', boost_active: '1.5x Tempo Aktiv',
+                btn_turbo_ad: '1.5x Tempo (Werbung)',
+                vault_title: 'Mining-Tresor (6h)', vault_cap_label: '6h-Kapazität:', vault_usd_val: 'Wert:',
+                btn_claim_1x: 'Abholen (1x)', btn_claim_2x: '2x Abholen (Werbung)',
+                btn_goto_shop: 'Hashrate-Leistung kaufen / upgraden (GH/s) →',
+                shop_sec_c_title: 'VIP-Pakete (18%–25% Monatlich)',
+                roi_label: '{pct}% Monatlich', owned_prefix: 'Besitz:',
+                ad_badge: '55% Werbeumsatz-Anteil',
+                btn_watch_ad: 'Werbung ansehen (+15 Pkt)',
+                daily_title: 'Täglicher Check-in Bonus', daily_day: 'Tag',
+                tasks_list_title: 'Soziale Missionen',
+                ref_banner_title: 'Freunde einladen = +2 GH/s + Provision',
+                btn_copy: 'Kopieren', btn_share_tg: 'Auf Telegram teilen', btn_test_ref: 'Einladung testen',
+                wallet_avail_bal: 'Verfügbar zur Auszahlung', wallet_pending_title: 'Ausstehende Prüfung (14T)',
+                btn_connect_ton: 'TON Wallet verbinden', btn_submit_withdraw: 'Auszahlung anfordern',
+                nav_miner: 'Miner', nav_shop: 'Shop', nav_tasks: 'Aufgaben', nav_referrals: 'Freunde', nav_wallet: 'Wallet'
+            },
+            hi: {
+                ...EN_BASE, dir: 'ltr', code: 'HI', defaultUser: 'माइनर',
+                rev_share_badge: '55% यूज़र रेवेन्यू शेयर',
+                yield_sec: 'प्रति सेकंड', yield_hour: 'प्रति घंटा', yield_day: '24 घंटे अनुमान',
+                boost_label: 'टर्बो बूस्ट:', boost_inactive: 'निष्क्रिय', boost_active: '1.5x स्पीड सक्रिय',
+                btn_turbo_ad: '1.5x स्पीड (विज्ञापन)',
+                vault_title: 'माइनिंग वॉल्ट (6 घंटे)', vault_cap_label: '6 घंटे वॉल्ट क्षमता:', vault_usd_val: 'मूल्य:',
+                btn_claim_1x: 'क्लेम (1x)', btn_claim_2x: '2x क्लेम (विज्ञापन)',
+                btn_goto_shop: 'हैशरेट पावर खरीदें या अपग्रेड करें (GH/s) →',
+                shop_sec_c_title: 'VIP पावर पैक (18%–25% मासिक)',
+                roi_label: '{pct}% मासिक', owned_prefix: 'आपके पास:',
+                ad_badge: '55% विज्ञापन आय हिस्सा',
+                btn_watch_ad: 'विज्ञापन देखें (+15 अंक)',
+                daily_title: 'दैनिक चेक-इन इनाम', daily_day: 'दिन',
+                tasks_list_title: 'सोशल मिशन',
+                ref_banner_title: 'दोस्तों को बुलाएं = +2 GH/s + कमीशन',
+                btn_copy: 'कॉपी', btn_share_tg: 'टेलीग्राम पर शेयर करें', btn_test_ref: 'टेस्ट आमंत्रण',
+                wallet_avail_bal: 'निकासी के लिए उपलब्ध', wallet_pending_title: '14-दिन सत्यापन लंबित',
+                btn_connect_ton: 'TON वॉलेट जोड़ें', btn_submit_withdraw: 'निकासी अनुरोध भेजें',
+                nav_miner: 'माइनर', nav_shop: 'पावर शॉप', nav_tasks: 'टास्क और ऐड', nav_referrals: 'रेफरल', nav_wallet: 'वॉलेट'
+            }
+        };
+
+        /**
+         * SUSTAINABLE PRODUCTION ECONOMIC PARAMETERS
+         * - 10,000 Points = $1.00 USD
+         * - 1 GH/s generates 0.15 points/hour (10 GH/s = 1.50 pts/hour = 36 pts/day = $0.0036/day)
+         * - Vault capacity = 6 hours of base output (10 GH/s => 9.00 pts vault capacity)
+         * - Monthly Free User Earnings Cap = $2.00/month
+         */
+        const STORAGE_KEY = 'dollar_cloud_miner_prod_v5';
+        const POINT_TO_USD_RATE = 0.0001; // 10,000 Points = $1.00 USD
+        const TON_PRICE_USD = 5.50;
+        const MIN_WITHDRAW_USD = 5.00;
+        const MAX_DAILY_ADS = 20;
+        const POINTS_PER_GH_PER_HOUR = 0.15;
+        const POINTS_PER_GH_PER_SEC = POINTS_PER_GH_PER_HOUR / 3600; // 0.0000416667 pts/sec per GH/s
+        const VAULT_HOURS = 6;
+        const FREE_AD_GH_CAP = 40; // +40 GH/s from ads on top of 10 GH/s base = 50 GH/s max free
+        const MONTHLY_FREE_CAP_USD = 2.00;
+
+        const RIG_CATALOG = [
+            { id: 'rig_1', nameKey: 'rig_1_name', descKey: 'rig_1_desc', ghGain: 2, baseCost: 150, icon: 'cpu' },
+            { id: 'rig_2', nameKey: 'rig_2_name', descKey: 'rig_2_desc', ghGain: 10, baseCost: 700, icon: 'hard-drive' },
+            { id: 'rig_3', nameKey: 'rig_3_name', descKey: 'rig_3_desc', ghGain: 45, baseCost: 3000, icon: 'server' }
+        ];
+
+        // VIP Packs: 18% to 25% Monthly Yield, 140% Total Return Cap (based on 10,000 pts = $1.00)
+        // 1 GH/s = 0.15 pts/hr * 720 hrs/mo = 108 pts/mo = $0.0108/mo
+        const VIP_PACKS = [
+            { id: 'pack_1', nameKey: 'pack_1_name', ghGain: 85, usdPrice: 4.99, tonPrice: 0.91, monthlyYieldPct: 18, monthlyYieldUsd: 0.92, totalCapUsd: 6.99 },
+            { id: 'pack_2', nameKey: 'pack_2_name', ghGain: 390, usdPrice: 19.99, tonPrice: 3.63, monthlyYieldPct: 21, monthlyYieldUsd: 4.21, totalCapUsd: 27.99 },
+            { id: 'pack_3', nameKey: 'pack_3_name', ghGain: 1150, usdPrice: 49.99, tonPrice: 9.09, monthlyYieldPct: 25, monthlyYieldUsd: 12.42, totalCapUsd: 69.99 }
+        ];
+
+        const defaultState = {
+            lang: 'en',
+            user: { id: '849201', firstName: 'Miner' },
+            verifiedPoints: 250,          // $0.025 available
+            pendingPoints14d: 180,        // $0.018 in 14-day ad network verification
+            totalMinedLifetime: 430,
+            unclaimedPoints: 1.25000,     // Live ticking vault (out of 9.00 pts for 10 GH/s)
+            baseHashrate: 10,             // Realistic 10 GH/s starter node
+            freeAdGhEarned: 0,            // Up to 40 GH/s (50 GH/s total free cap)
+            vipHashrateOwned: 0,          // Unlocks uncapped VIP earnings
+            tempAdGh: 0,                  // +2 GH/s temporary boost from Rewarded Ads
+            tempAdGhEndsAt: 0,
+            turboEndsAt: 0,
+            turboCooldownUntil: 0,
+            freeMonthlyEarnedUsd: 0.043,  // Tracks against $2.00/mo free user cap
+            rigsOwned: { rig_1: 0, rig_2: 0, rig_3: 0 },
+            adsWatchedToday: 2,
+            checkinDay: 1,
+            checkinClaimedToday: false,
+            selectedNetwork: 'TON',
+            walletAddress: '',
+            tasks: [
+                { id: 'tg_channel', titleKey: 'task_tg_channel', reward: 100, icon: 'send', status: 'pending', url: 'https://t.me/telegram' },
+                { id: 'tg_news', titleKey: 'task_tg_news', reward: 80, icon: 'megaphone', status: 'pending', url: 'https://t.me/telegram' },
+                { id: 'follow_x', titleKey: 'task_follow_x', reward: 60, icon: 'twitter', status: 'pending', url: 'https://x.com' },
+                { id: 'invite_3', titleKey: 'task_invite_3', reward: 250, icon: 'user-check', status: 'pending', requiresRefs: 3 }
+            ],
+            referrals: [
+                { name: 'Alex Morgan', date: 'Today, 14:20', bonusGh: 2 }
+            ],
+            withdrawals: [
+                { id: 'TX-9041', network: 'TON', amount: 5.50, address: 'UQBx7...9kLp', status: 'completed', date: '2026-12-02' }
+            ]
+        };
+
+        let state = loadState();
+        let pendingAdAction = null;
+        let selectedVipPack = null;
+        let adTimerInterval = null;
+
+        function t(key, vars = {}) {
+            const dict = I18N[state.lang] || I18N.en;
+            let str = dict[key] || I18N.en[key] || key;
+            Object.keys(vars).forEach(k => {
+                str = str.replace(`{${k}}`, vars[k]);
+            });
+            return str;
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return { ...defaultState, ...JSON.parse(saved) };
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function isTurboActive() {
+            return Date.now() < state.turboEndsAt;
+        }
+
+        function getActiveTempAdGh() {
+            if (Date.now() < state.tempAdGhEndsAt) {
+                return state.tempAdGh;
+            }
+            return 0;
+        }
+
+        function getTotalBaseHashrate() {
+            return state.baseHashrate + getActiveTempAdGh();
+        }
+
+        function getEffectiveHashrate() {
+            const totalBase = getTotalBaseHashrate();
+            return isTurboActive() ? totalBase * 1.5 : totalBase;
+        }
+
+        function getVaultCapacity() {
+            // 6-hour capacity based on current total hashrate (0.15 pts/hr * 6h = 0.90 pts per GH/s)
+            return Number((getTotalBaseHashrate() * POINTS_PER_GH_PER_HOUR * VAULT_HOURS).toFixed(2));
+        }
+
+        function canEarnFreeReward(usdValue) {
+            if (state.vipHashrateOwned > 0) return true;
+            return (state.freeMonthlyEarnedUsd + usdValue) <= MONTHLY_FREE_CAP_USD;
+        }
+
+        function creditPendingFreePoints(points) {
+            const usdVal = points * POINT_TO_USD_RATE;
+            if (!canEarnFreeReward(usdVal)) {
+                showToast(t('toast_free_monthly_capped'), 'warning');
+                return false;
+            }
+            state.pendingPoints14d += points;
+            state.totalMinedLifetime += points;
+            if (state.vipHashrateOwned === 0) {
+                state.freeMonthlyEarnedUsd = Math.min(MONTHLY_FREE_CAP_USD, state.freeMonthlyEarnedUsd + usdVal);
+            }
+            return true;
+        }
+
+        /**
+         * 10-LANGUAGE SWITCHER (AUTO LTR / RTL)
+         */
+        function toggleLangMenu() {
+            document.getElementById('lang-dropdown').classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('lang-dropdown');
+            const btn = document.getElementById('lang-menu-btn');
+            if (dropdown && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function setLanguage(langCode) {
+            if (!I18N[langCode]) langCode = 'en';
+            state.lang = langCode;
+            const dict = I18N[langCode];
+
+            document.documentElement.lang = langCode;
+            document.documentElement.dir = dict.dir;
+            document.getElementById('current-lang-label').textContent = dict.code;
+
+            document.querySelectorAll('.lang-opt').forEach(btn => {
+                const code = btn.getAttribute('data-lang');
+                const check = btn.querySelector('.lang-check');
+                if (check) check.classList.toggle('hidden', code !== langCode);
+            });
+            document.getElementById('lang-dropdown').classList.add('hidden');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.getAttribute('data-i18n'));
+            });
+
+            document.getElementById('wallet-address-input').placeholder = t('wallet_addr_ph');
+            document.getElementById('withdraw-amount-input').placeholder = t('wallet_amt_ph');
+            updateUI();
+        }
+
+        function initTelegramWebApp() {
+            try {
+                // =========================================================
+                // PRIVATE BETA WHITELIST (Replace with your Telegram User ID)
+                // Set PRIVATE_BETA_ENABLED = false when ready for public launch
+                // =========================================================
+                const PRIVATE_BETA_ENABLED = true;
+                const ALLOWED_ADMIN_IDS = ['7705960365'];
+
+                const tg = window.Telegram && window.Telegram.WebApp;
+                if (tg) {
+                    tg.ready();
+                    tg.expand();
+                    const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+                    const viewerId = tgUser && tgUser.id ? String(tgUser.id) : '';
+
+                    if (PRIVATE_BETA_ENABLED && viewerId && !ALLOWED_ADMIN_IDS.includes(viewerId)) {
+                        document.getElementById('locked-viewer-id').textContent = viewerId;
+                        document.getElementById('private-beta-lock').classList.remove('hidden');
+                        return;
+                    }
+
+                    if (tgUser && tgUser.first_name) {
+                        state.user = {
+                            id: String(tgUser.id || state.user.id),
+                            firstName: tgUser.first_name
+                        };
+                    }
+                }
+            } catch (err) {
+                console.warn('Telegram WebApp init skipped:', err);
+            }
+        }
+
+        function triggerHaptic(style = 'light') {
+            try {
+                const haptic = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+                if (haptic && typeof haptic.impactOccurred === 'function') {
+                    haptic.impactOccurred(style);
+                }
+            } catch (err) {
+                // Ignore haptic errors outside Telegram client
+            }
+        }
+
+        // Live 250ms mining & 6h vault capacity ticker
+        setInterval(() => {
+            const effGh = getEffectiveHashrate();
+            const ptsPerSec = effGh * POINTS_PER_GH_PER_SEC;
+            const vaultCap = getVaultCapacity();
+            
+            if (state.unclaimedPoints < vaultCap) {
+                state.unclaimedPoints = Math.min(vaultCap, state.unclaimedPoints + (ptsPerSec * 0.25));
+            }
+
+            const pct = vaultCap > 0 ? Math.min(100, (state.unclaimedPoints / vaultCap) * 100) : 0;
+            const remainingPts = Math.max(0, vaultCap - state.unclaimedPoints);
+            const secToFull = ptsPerSec > 0 ? Math.ceil(remainingPts / ptsPerSec) : 0;
+
+            const h = String(Math.floor(secToFull / 3600)).padStart(2, '0');
+            const m = String(Math.floor((secToFull % 3600) / 60)).padStart(2, '0');
+            const s = String(secToFull % 60).padStart(2, '0');
+
+            document.getElementById('unclaimed-coins-display').textContent = state.unclaimedPoints.toFixed(5);
+            document.getElementById('unclaimed-usd-display').textContent = `$${(state.unclaimedPoints * POINT_TO_USD_RATE).toFixed(6)}`;
+            document.getElementById('vault-fill-bar').style.width = `${pct}%`;
+            document.getElementById('vault-cap-numbers').textContent = `${state.unclaimedPoints.toFixed(2)} / ${vaultCap.toFixed(2)} pts`;
+            document.getElementById('vault-timer-text').textContent = secToFull > 0 ? `${h}:${m}:${s}` : 'FULL';
+        }, 250);
+
+        setInterval(() => {
+            saveState();
+            updateTurboStatus();
+        }, 1000);
+
+        function updateTurboStatus() {
+            const active = isTurboActive();
+            const onCooldown = !active && Date.now() < state.turboCooldownUntil;
+            const stateEl = document.getElementById('boost-state-text');
+            const subEl = document.getElementById('boost-sub-text');
+            const btnEl = document.getElementById('btn-turbo-boost');
+            const outerRing = document.getElementById('ring-outer');
+            const innerRing = document.getElementById('ring-inner');
+
+            if (active) {
+                const rem = Math.ceil((state.turboEndsAt - Date.now()) / 1000);
+                const mins = Math.floor(rem / 60);
+                const secs = String(rem % 60).padStart(2, '0');
+                stateEl.textContent = `${t('boost_active')} (${mins}:${secs})`;
+                stateEl.className = 'text-emerald-400 font-extrabold';
+                subEl.textContent = `${getEffectiveHashrate().toFixed(1)} GH/s Active`;
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-50');
+                outerRing.classList.add('orbit-turbo');
+                innerRing.classList.add('orbit-turbo');
+            } else if (onCooldown) {
+                const rem = Math.ceil((state.turboCooldownUntil - Date.now()) / 1000);
+                const mins = Math.floor(rem / 60);
+                const secs = String(rem % 60).padStart(2, '0');
+                stateEl.textContent = `${t('boost_cooldown')} (${mins}:${secs})`;
+                stateEl.className = 'text-amber-400 font-bold';
+                subEl.textContent = t('boost_hint');
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-50');
+                outerRing.classList.remove('orbit-turbo');
+                innerRing.classList.remove('orbit-turbo');
+            } else {
+                stateEl.textContent = t('boost_inactive');
+                stateEl.className = 'text-slate-400 font-bold';
+                subEl.textContent = t('boost_hint');
+                btnEl.disabled = false;
+                btnEl.classList.remove('opacity-50');
+                outerRing.classList.remove('orbit-turbo');
+                innerRing.classList.remove('orbit-turbo');
+            }
+        }
+
+        function claimMinedRewards(mult = 1) {
+            if (state.unclaimedPoints < 0.01) {
+                showToast(t('toast_nothing_claim'), 'warning');
+                return;
+            }
+            const gained = Number((state.unclaimedPoints * mult).toFixed(4));
+            if (!creditPendingFreePoints(gained)) return;
+            state.unclaimedPoints = 0;
+            triggerHaptic('heavy');
+            showToast(t('toast_claimed', { pts: gained.toFixed(2) }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function claimMinedWith2xAd() {
+            if (state.unclaimedPoints < 0.01) {
+                showToast(t('toast_nothing_claim'), 'warning');
+                return;
+            }
+            openAdModal('claim2x');
+        }
+
+        function activateTurboBoostAd() {
+            if (isTurboActive() || Date.now() < state.turboCooldownUntil) {
+                showToast(t('toast_turbo_cd'), 'warning');
+                return;
+            }
+            openAdModal('turbo');
+        }
+
+        /**
+         * POWER SHOP & VIP ROI PACKAGES
+         */
+        function watchAdForPermanentHashrate() {
+            if (state.freeAdGhEarned >= FREE_AD_GH_CAP) {
+                showToast(t('toast_free_gh_capped'), 'warning');
+                return;
+            }
+            openAdModal('permGh1');
+        }
+
+        function getRigCost(rig) {
+            const owned = state.rigsOwned[rig.id] || 0;
+            return Math.floor(rig.baseCost * Math.pow(1.45, owned));
+        }
+
+        function buyCloudRig(rigId) {
+            const rig = RIG_CATALOG.find(r => r.id === rigId);
+            if (!rig) return;
+            const cost = getRigCost(rig);
+            if (state.verifiedPoints < cost) {
+                showToast(t('toast_no_coins'), 'error');
+                return;
+            }
+            state.verifiedPoints -= cost;
+            state.rigsOwned[rig.id] = (state.rigsOwned[rig.id] || 0) + 1;
+            state.baseHashrate += rig.ghGain;
+            triggerHaptic('heavy');
+            showToast(t('toast_rig_bought', { name: t(rig.nameKey), gh: rig.ghGain }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function openVipCheckout(packId) {
+            const pack = VIP_PACKS.find(p => p.id === packId);
+            if (!pack) return;
+            selectedVipPack = pack;
+            document.getElementById('checkout-pack-name').textContent = t(pack.nameKey);
+            document.getElementById('checkout-pack-gh').textContent = `+${pack.ghGain.toLocaleString()} GH/s`;
+            document.getElementById('checkout-pack-roi').textContent = `${t('roi_label', { pct: pack.monthlyYieldPct })} (~$${pack.monthlyYieldUsd.toFixed(2)}/mo • $${pack.totalCapUsd.toFixed(2)} Cap)`;
+            document.getElementById('checkout-pack-price').textContent = `$${pack.usdPrice.toFixed(2)} / ${pack.tonPrice} TON`;
+            const m = document.getElementById('checkout-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const m = document.getElementById('checkout-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmVipPurchase() {
+            if (!selectedVipPack) return;
+            state.baseHashrate += selectedVipPack.ghGain;
+            state.vipHashrateOwned += selectedVipPack.ghGain;
+            closeCheckoutModal();
+            triggerHaptic('heavy');
+            showToast(t('toast_vip_bought', { gh: selectedVipPack.ghGain.toLocaleString(), pct: selectedVipPack.monthlyYieldPct }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * REWARDED VIDEO AD MODAL (5 SECONDS)
+         */
+        function startRevenueShareAd() {
+            if (state.adsWatchedToday >= MAX_DAILY_ADS) {
+                showToast(t('toast_ad_limit'), 'warning');
+                return;
+            }
+            openAdModal('revShare');
+        }
+
+        function openAdModal(actionType) {
+            pendingAdAction = actionType;
+            const modal = document.getElementById('ad-modal');
+            const bar = document.getElementById('ad-progress-bar');
+            const cdText = document.getElementById('ad-countdown-text');
+            const btn = document.getElementById('btn-claim-ad-reward');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            let sec = 5;
+            bar.style.width = '0%';
+            btn.disabled = true;
+            btn.className = 'w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-black text-xs transition';
+            btn.textContent = t('ad_wait_btn', { sec });
+            cdText.textContent = t('ad_countdown', { sec });
+
+            clearInterval(adTimerInterval);
+            adTimerInterval = setInterval(() => {
+                sec -= 1;
+                bar.style.width = `${((5 - sec) / 5) * 100}%`;
+                if (sec > 0) {
+                    cdText.textContent = t('ad_countdown', { sec });
+                    btn.textContent = t('ad_wait_btn', { sec });
+                } else {
+                    clearInterval(adTimerInterval);
+                    cdText.textContent = t('ad_finished');
+                    btn.disabled = false;
+                    btn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer active:scale-95 transition';
+                    if (pendingAdAction === 'claim2x') btn.textContent = t('ad_claim_claim2x');
+                    else if (pendingAdAction === 'turbo') btn.textContent = t('ad_claim_turbo');
+                    else if (pendingAdAction === 'permGh1') btn.textContent = t('ad_claim_perm_gh');
+                    else btn.textContent = t('ad_claim_rev_share');
+                    triggerHaptic('medium');
+                }
+            }, 1000);
+        }
+
+        function completeCurrentAdAction() {
+            const modal = document.getElementById('ad-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            if (pendingAdAction === 'claim2x') {
+                claimMinedRewards(2);
+                return;
+            } else if (pendingAdAction === 'turbo') {
+                state.turboEndsAt = Date.now() + (15 * 60 * 1000);
+                state.turboCooldownUntil = state.turboEndsAt + (45 * 60 * 1000);
+                showToast(t('toast_turbo_ok'), 'success');
+            } else if (pendingAdAction === 'permGh1') {
+                if (state.freeAdGhEarned < FREE_AD_GH_CAP) {
+                    state.freeAdGhEarned += 1;
+                    state.baseHashrate += 1;
+                    showToast(t('toast_ad_perm_ok'), 'success');
+                }
+            } else if (pendingAdAction === 'revShare') {
+                if (creditPendingFreePoints(15)) {
+                    state.adsWatchedToday += 1;
+                    state.tempAdGh = Math.min(20, getActiveTempAdGh() + 2);
+                    state.tempAdGhEndsAt = Date.now() + (2 * 60 * 60 * 1000);
+                    showToast(t('toast_ad_rev_ok'), 'success');
+                }
+            }
+            triggerHaptic('heavy');
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * DAILY CHECK-IN & MISSIONS
+         */
+        function claimDailyCheckin() {
+            if (state.checkinClaimedToday) {
+                showToast(t('toast_daily_claimed'), 'warning');
+                return;
+            }
+            const pts = state.checkinDay * 15;
+            if (!creditPendingFreePoints(pts)) return;
+            state.checkinClaimedToday = true;
+            triggerHaptic('heavy');
+            showToast(t('toast_daily_success', { day: state.checkinDay, pts }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function handleTaskAction(taskId) {
+            const task = state.tasks.find(x => x.id === taskId);
+            if (!task) return;
+            if (task.requiresRefs) {
+                if (state.referrals.length < task.requiresRefs) {
+                    showToast(t('toast_need_refs', { count: task.requiresRefs }), 'warning');
+                    return;
+                }
+                if (!creditPendingFreePoints(task.reward)) return;
+                task.status = 'completed';
+                showToast(t('toast_task_done', { pts: task.reward }), 'success');
+            } else if (task.status === 'pending') {
+                window.open(task.url, '_blank');
+                task.status = 'verifying';
+                showToast(t('toast_task_verify_hint'), 'info');
+            } else if (task.status === 'verifying') {
+                if (!creditPendingFreePoints(task.reward)) return;
+                task.status = 'completed';
+                showToast(t('toast_task_done', { pts: task.reward }), 'success');
+            }
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * REFERRALS
+         */
+        function getReferralLink() {
+            return `https://t.me/DollarCloudBot/app?startapp=ref_${state.user.id}`;
+        }
+
+        function copyReferralLink() {
+            const input = document.getElementById('ref-link-input');
+            input.value = getReferralLink();
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try { document.execCommand('copy'); } catch (e) {}
+            showToast(t('toast_copied'), 'success');
+        }
+
+        function shareReferralTelegram() {
+            const url = `https://t.me/share/url?url=${encodeURIComponent(getReferralLink())}&text=${encodeURIComponent('⚡ Join DollarCloud Auto-Miner! Earn 55% ad revenue share 24/7:')}`;
+            window.open(url, '_blank');
+        }
+
+        function simulateFakeReferral() {
+            const names = ['Liam Carter', 'Sofia Rossi', 'Elena Petrova', 'Sara Mohammadi', 'Carlos Silva', 'Noah Kim'];
+            const name = names[Math.floor(Math.random() * names.length)];
+            state.referrals.unshift({ name, date: 'Just now', bonusGh: 2 });
+            state.baseHashrate += 2;
+            creditPendingFreePoints(25);
+            triggerHaptic('heavy');
+            showToast(t('toast_ref_joined', { name }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * WALLET & WITHDRAWALS
+         */
+        function getAvailableUsdBalance() {
+            return state.verifiedPoints * POINT_TO_USD_RATE;
+        }
+
+        function getPendingUsdBalance() {
+            return state.pendingPoints14d * POINT_TO_USD_RATE;
+        }
+
+        function simulateClearPendingBalance() {
+            if (state.pendingPoints14d <= 0) return;
+            state.verifiedPoints += state.pendingPoints14d;
+            state.pendingPoints14d = 0;
+            showToast(t('toast_pending_cleared'), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function selectNetwork(net) {
+            state.selectedNetwork = net;
+            const tonBtn = document.getElementById('net-btn-TON');
+            const usdtBtn = document.getElementById('net-btn-USDT');
+            if (net === 'TON') {
+                tonBtn.className = 'py-2 px-3 rounded-xl border border-cyan-500 bg-cyan-500/15 text-cyan-400 font-bold text-xs flex items-center justify-center gap-1.5';
+                usdtBtn.className = 'py-2 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5';
+            } else {
+                usdtBtn.className = 'py-2 px-3 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5';
+                tonBtn.className = 'py-2 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function connectMockTonWallet() {
+            const addr = 'UQBx7mK9pL2vR8nQ4wZ6yT1cF5hJ3sD9aG0eX8kLp';
+            document.getElementById('wallet-address-input').value = addr;
+            state.walletAddress = addr;
+            selectNetwork('TON');
+            showToast(t('toast_ton_connected'), 'success');
+            saveState();
+        }
+
+        function fillMaxWithdraw() {
+            document.getElementById('withdraw-amount-input').value = getAvailableUsdBalance().toFixed(2);
+        }
+
+        function submitWithdrawal() {
+            const addr = document.getElementById('wallet-address-input').value.trim();
+            const amt = parseFloat(document.getElementById('withdraw-amount-input').value);
+            const avail = getAvailableUsdBalance();
+
+            if (!addr || addr.length < 10) {
+                showToast(t('toast_bad_addr'), 'error');
+                return;
+            }
+            if (isNaN(amt) || amt < MIN_WITHDRAW_USD) {
+                showToast(t('toast_min_withdraw', { min: MIN_WITHDRAW_USD.toFixed(2) }), 'warning');
+                return;
+            }
+            if (amt > avail) {
+                showToast(t('toast_insufficient'), 'error');
+                return;
+            }
+
+            const ptsToDeduct = Math.ceil(amt / POINT_TO_USD_RATE);
+            state.verifiedPoints = Math.max(0, state.verifiedPoints - ptsToDeduct);
+
+            state.withdrawals.unshift({
+                id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                network: state.selectedNetwork,
+                amount: amt,
+                address: addr.slice(0, 6) + '...' + addr.slice(-4),
+                status: 'pending',
+                date: new Date().toISOString().slice(0, 10)
+            });
+
+            document.getElementById('withdraw-amount-input').value = '';
+            showToast(t('toast_withdraw_ok', { amt: amt.toFixed(2) }), 'success');
+            saveState();
+            updateUI();
+        }
+
+        /**
+         * NAVIGATION & UI RENDERING
+         */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition relative';
+            });
+            document.getElementById(`nav-${tabName}`).className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-400 bg-emerald-500/10 transition relative';
+            triggerHaptic('light');
+            updateUI();
+        }
+
+        function updateUI() {
+            const availUsd = getAvailableUsdBalance();
+            const pendingUsd = getPendingUsdBalance();
+            const effGh = getEffectiveHashrate();
+            const level = Math.max(1, Math.floor(state.totalMinedLifetime / 500) + 1);
+            const levelPct = ((state.totalMinedLifetime % 500) / 500) * 100;
+
+            const displayName = state.user.firstName === 'Miner' ? t('defaultUser') : state.user.firstName;
+            document.getElementById('user-name').textContent = displayName;
+            document.getElementById('user-avatar').textContent = displayName.charAt(0).toUpperCase();
+            document.getElementById('miner-level-badge').textContent = `Lv.${level}`;
+            document.getElementById('miner-rank-title').textContent = `Quantum Rig • Level ${level}`;
+            document.getElementById('level-progress-bar').style.width = `${Math.max(10, levelPct)}%`;
+
+            document.getElementById('header-hashrate').textContent = `${effGh.toLocaleString()} GH/s`;
+            document.getElementById('header-coin-balance').textContent = Math.floor(state.verifiedPoints).toLocaleString();
+            document.getElementById('header-usd-balance').textContent = `$${availUsd.toFixed(3)}`;
+
+            const ptsPerSec = effGh * POINTS_PER_GH_PER_SEC;
+            const ptsPerHour = effGh * POINTS_PER_GH_PER_HOUR;
+            const usdDay = ptsPerHour * 24 * POINT_TO_USD_RATE;
+
+            document.getElementById('stat-yield-sec').textContent = `+${ptsPerSec.toFixed(4)} pts`;
+            document.getElementById('stat-yield-hour').textContent = `+${ptsPerHour.toFixed(2)} pts`;
+            document.getElementById('stat-yield-day').textContent = `$${usdDay.toFixed(4)}`;
+            updateTurboStatus();
+
+            // Render Shop
+            document.getElementById('free-ad-gh-progress').textContent = `${state.freeAdGhEarned} / ${FREE_AD_GH_CAP} GH/s`;
+            document.getElementById('rigs-shop-container').innerHTML = RIG_CATALOG.map(rig => {
+                const owned = state.rigsOwned[rig.id] || 0;
+                const cost = getRigCost(rig);
+                return `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i data-lucide="${rig.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xs text-white flex items-center gap-1.5">
+                                    <span>${t(rig.nameKey)}</span>
+                                    <span class="text-[10px] bg-slate-800 text-cyan-400 px-2 py-0.5 rounded-full">${t('owned_prefix')} ${owned}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">${t(rig.descKey)}</div>
+                            </div>
+                        </div>
+                        <button onclick="buyCloudRig('${rig.id}')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs shadow-lg active:scale-95 transition shrink-0">
+                            ${cost.toLocaleString()} pts
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('vip-packs-container').innerHTML = VIP_PACKS.map(pack => {
+                const dailyUsd = (pack.ghGain * POINTS_PER_GH_PER_HOUR * 24 * POINT_TO_USD_RATE).toFixed(2);
+                return `
+                <div class="glass-card rounded-2xl p-3.5 border-amber-500/30 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-black text-xs text-white">${t(pack.nameKey)}</span>
+                                <span class="text-[9px] font-black bg-emerald-400 text-slate-950 px-1.5 py-0.5 rounded-full">${t('roi_label', { pct: pack.monthlyYieldPct })}</span>
+                            </div>
+                            <div class="text-sm font-black text-cyan-400 mt-0.5">+${pack.ghGain.toLocaleString()} GH/s</div>
+                            <div class="text-[10px] text-slate-400">~$${dailyUsd}/day • ~$${pack.monthlyYieldUsd.toFixed(2)}/mo (Cap $${pack.totalCapUsd.toFixed(2)})</div>
+                        </div>
+                    </div>
+                    <button onclick="openVipCheckout('${pack.id}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg active:scale-95 transition shrink-0">
+                        $${pack.usdPrice.toFixed(2)}
+                    </button>
+                </div>
+            `}).join('');
+
+            // Tasks & Daily Check-in
+            document.getElementById('ads-watched-today').textContent = state.adsWatchedToday;
+            const activeTempGh = getActiveTempAdGh();
+            const tempAdEl = document.getElementById('temp-ad-gh-status');
+            if (activeTempGh > 0) {
+                const remMins = Math.ceil((state.tempAdGhEndsAt - Date.now()) / 60000);
+                tempAdEl.textContent = `+${activeTempGh} GH/s (${remMins}m left)`;
+            } else {
+                tempAdEl.textContent = `+0 GH/s (${t('boost_inactive')})`;
+            }
+
+            const grid = document.getElementById('daily-streak-grid');
+            grid.innerHTML = '';
+            for (let day = 1; day <= 7; day++) {
+                const isToday = day === state.checkinDay;
+                const isPast = day < state.checkinDay || (isToday && state.checkinClaimedToday);
+                let cls = 'bg-slate-900 border-slate-800 text-slate-400';
+                if (isPast) cls = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400';
+                else if (isToday) cls = 'bg-amber-500/20 border-amber-400 text-amber-300 ring-1 ring-amber-400';
+                grid.innerHTML += `
+                    <div class="rounded-xl border p-1.5 text-center ${cls}">
+                        <div class="text-[9px] font-bold">${t('daily_day')} ${day}</div>
+                        <div class="text-[10px] font-black mt-0.5">+${day * 15}</div>
+                    </div>
+                `;
+            }
+
+            const dailyBtn = document.getElementById('btn-claim-daily');
+            const dailyBadge = document.getElementById('checkin-status-badge');
+            if (state.checkinClaimedToday) {
+                dailyBtn.disabled = true;
+                dailyBtn.className = 'w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed';
+                dailyBtn.textContent = t('btn_claimed_daily');
+                dailyBadge.textContent = t('daily_done');
+            } else {
+                dailyBtn.disabled = false;
+                dailyBtn.className = 'w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95';
+                dailyBtn.textContent = t('btn_claim_daily', { day: state.checkinDay, pts: (state.checkinDay * 15).toLocaleString() });
+                dailyBadge.textContent = t('daily_ready');
+            }
+
+            document.getElementById('tasks-list-container').innerHTML = state.tasks.map(task => {
+                let btn = `<button onclick="handleTaskAction('${task.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 shrink-0">${t('btn_task_start')}</button>`;
+                if (task.status === 'completed') btn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold shrink-0">${t('btn_task_done')}</span>`;
+                else if (task.status === 'verifying') btn = `<button onclick="handleTaskAction('${task.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black animate-pulse shrink-0">${t('btn_task_verify')}</button>`;
+                return `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400 shrink-0">
+                                <i data-lucide="${task.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-white">${t(task.titleKey)}</div>
+                                <div class="text-[11px] font-extrabold text-amber-400 mt-0.5">+${task.reward.toLocaleString()} $</div>
+                            </div>
+                        </div>
+                        ${btn}
+                    </div>
+                `;
+            }).join('');
+
+            // Referrals
+            document.getElementById('ref-link-input').value = getReferralLink();
+            document.getElementById('ref-count').textContent = state.referrals.length;
+            document.getElementById('ref-total-gh').textContent = state.referrals.reduce((a, b) => a + b.bonusGh, 0);
+            document.getElementById('referrals-list-container').innerHTML = state.referrals.length === 0
+                ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">${t('ref_empty')}</div>`
+                : state.referrals.map(r => `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-cyan-500/20 text-cyan-400 font-bold text-xs flex items-center justify-center">${r.name.charAt(0)}</div>
+                            <div>
+                                <div class="text-xs font-bold text-white">${r.name}</div>
+                                <div class="text-[10px] text-slate-400">${r.date}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs font-black text-cyan-400">+${r.bonusGh} GH/s</div>
+                    </div>
+                `).join('');
+
+            // Wallet
+            document.getElementById('wallet-usd-display').textContent = `$${availUsd.toFixed(3)}`;
+            document.getElementById('wallet-coin-display').textContent = Math.floor(state.verifiedPoints).toLocaleString();
+            document.getElementById('wallet-ton-display').textContent = `${(availUsd / TON_PRICE_USD).toFixed(4)} TON`;
+            document.getElementById('wallet-pending-usd').textContent = `$${pendingUsd.toFixed(3)}`;
+            document.getElementById('wallet-pending-pts-sub').textContent = `${Math.floor(state.pendingPoints14d).toLocaleString()} pts ($${pendingUsd.toFixed(4)}) • Ad network Net-15 protection`;
+
+            const freeCapPct = Math.min(100, (state.freeMonthlyEarnedUsd / MONTHLY_FREE_CAP_USD) * 100);
+            document.getElementById('free-monthly-cap-text').textContent = `$${state.freeMonthlyEarnedUsd.toFixed(3)} / $${MONTHLY_FREE_CAP_USD.toFixed(2)}`;
+            document.getElementById('free-monthly-cap-bar').style.width = `${freeCapPct}%`;
+
+            const pct = Math.min(100, (availUsd / MIN_WITHDRAW_USD) * 100);
+            document.getElementById('withdraw-progress-text').textContent = `${Math.floor(pct)}% ($${availUsd.toFixed(2)} / $${MIN_WITHDRAW_USD})`;
+            document.getElementById('withdraw-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('withdrawal-history-container').innerHTML = state.withdrawals.length === 0
+                ? `<div class="text-xs text-slate-500 text-center py-4">${t('wallet_no_tx')}</div>`
+                : state.withdrawals.map(tx => `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black text-white">$${tx.amount.toFixed(2)}</span>
+                                <span class="text-[10px] text-cyan-400 font-mono bg-slate-900 px-1.5 py-0.5 rounded">${tx.network}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1 font-mono">${tx.address} • ${tx.date}</div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full ${tx.status === 'completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'} font-bold">
+                            ${tx.status === 'completed' ? t('status_paid') : t('status_pending')}
+                        </span>
+                    </div>
+                `).join('');
+
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+            };
+            toast.className = `px-4 py-3 rounded-2xl border backdrop-blur-md shadow-2xl text-xs font-bold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function resetDemoData() {
+            const lang = state.lang;
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            state.lang = lang;
+            saveState();
+            setLanguage(lang);
+            showToast(t('toast_reset_ok'), 'info');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTelegramWebApp();
+            setLanguage(state.lang || 'en');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
