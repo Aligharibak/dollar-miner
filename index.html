@@ -199,6 +199,12 @@
                         <div id="header-usd-balance" class="text-[9px] text-emerald-400 font-bold mt-0.5 leading-none">$0.000</div>
                     </div>
                 </div>
+
+                <!-- Header Quick Connect Wallet Button -->
+                <button id="header-connect-wallet-btn" onclick="handleHeaderWalletClick()" type="button" class="h-9 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-400 font-extrabold text-[11px] flex items-center gap-1 shrink-0 active:scale-95 transition">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                    <span id="header-wallet-label" data-i18n="header_connect_wallet">Connect</span>
+                </button>
             </div>
         </div>
     </header>
@@ -245,45 +251,61 @@
                 </div>
             </div>
 
-            <!-- Turbo Boost (1.5x Speed Multiplier via Ad) -->
-            <div class="glass-card rounded-2xl px-3.5 py-2.5 border-cyan-500/30 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
-                        <i data-lucide="flame" class="w-4 h-4"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-white truncate">
-                            <span data-i18n="boost_label">Turbo Boost:</span>
-                            <span id="boost-state-text" class="text-slate-400 font-extrabold">Inactive</span>
+            <!-- Dual Ad Boost Bar: 1.5x Turbo Speed + Recharge Tap Energy (Ad) -->
+            <div class="grid grid-cols-2 gap-2">
+                <div class="glass-card rounded-2xl p-2.5 border-cyan-500/30 flex flex-col justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <div class="w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
                         </div>
-                        <div class="text-[10px] text-slate-400 truncate" id="boost-sub-text" data-i18n="boost_hint">1.5x Mining Speed for 15 mins</div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-white truncate">
+                                <span data-i18n="boost_label">Turbo:</span>
+                                <span id="boost-state-text" class="text-slate-400 font-extrabold">Off</span>
+                            </div>
+                            <div class="text-[9px] text-slate-400 truncate" id="boost-sub-text" data-i18n="boost_hint">1.5x for 15m</div>
+                        </div>
                     </div>
+                    <button onclick="activateTurboBoostAd()" id="btn-turbo-boost" class="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-[10px] active:scale-95 transition" data-i18n="btn_turbo_ad">
+                        1.5x Speed (Ad)
+                    </button>
                 </div>
-                <button onclick="activateTurboBoostAd()" id="btn-turbo-boost" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-[11px] shrink-0 active:scale-95 transition" data-i18n="btn_turbo_ad">
-                    1.5x Speed (Ad)
-                </button>
+
+                <div class="glass-card rounded-2xl p-2.5 border-amber-500/30 flex flex-col justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <div class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="battery-charging" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-white truncate" data-i18n="energy_refill_title">Tap Energy</div>
+                            <div class="text-[9px] text-amber-300 truncate" data-i18n="energy_refill_sub">Refill +5.00 pts</div>
+                        </div>
+                    </div>
+                    <button onclick="refillTapEnergyWithAd()" id="btn-refill-energy-ad" class="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-[10px] active:scale-95 transition" data-i18n="btn_refill_energy_ad">
+                        Refill Energy (Ad)
+                    </button>
+                </div>
             </div>
 
-            <!-- Interactive Tap Mini-Game & 3D Quantum Dollar Reactor -->
+            <!-- Interactive Tap Combo, Surge & Energy Quota HUD -->
+            <div class="glass-card rounded-2xl px-3.5 py-2 border-amber-500/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 shrink-0">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span data-i18n="game_combo_label">Combo:</span>
+                    <span id="game-combo-badge" class="font-black text-white">x1</span>
+                </div>
+                <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden mx-1">
+                    <div id="game-surge-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <span id="game-tap-quota" class="text-[10px] font-mono font-extrabold text-cyan-400 shrink-0">5.00/5</span>
+            </div>
+
+            <!-- Central Interactive Tap & Quantum Dollar Mining Reactor -->
             <div class="relative flex flex-col items-center justify-center py-2">
                 <div class="absolute w-60 h-60 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute w-40 h-40 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
-                <!-- Mini Game HUD: Combo & Surge Meter -->
-                <div class="w-full glass-card rounded-2xl px-3 py-2 mb-2 flex items-center justify-between text-[11px]">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-slate-400" data-i18n="game_combo_label">Combo:</span>
-                        <span id="game-combo-badge" class="font-black text-amber-400 font-mono">x1</span>
-                    </div>
-                    <div class="flex-1 mx-2.5">
-                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                            <div id="game-surge-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                    <span id="game-surge-label" class="font-mono font-bold text-cyan-400">0%</span>
-                </div>
                 
-                <div id="reactor-tap-zone" onclick="handleReactorTap(event)" class="relative w-52 h-52 flex items-center justify-center cursor-pointer active:scale-95 transition-transform">
+                <div id="reactor-tap-zone" onclick="handleReactorTap(event)" class="relative w-52 h-52 flex items-center justify-center cursor-pointer active:scale-95 transition-transform duration-75">
                     <div id="ring-outer" class="absolute inset-0 rounded-full border-2 border-dashed border-emerald-400/35 orbit-cw pointer-events-none"></div>
                     <div id="ring-inner" class="absolute inset-3 rounded-full border border-dotted border-amber-400/45 orbit-ccw pointer-events-none"></div>
 
@@ -360,6 +382,15 @@
                     </button>
                 </div>
 
+                <!-- Direct Quick Ad Earn Strip on Home Screen -->
+                <button onclick="startRevenueShareAd()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center justify-between transition active:scale-95">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="clapperboard" class="w-4 h-4 text-emerald-400"></i>
+                        <span data-i18n="home_quick_ad_btn">Watch Ad: +15 Pts + 2 GH/s</span>
+                    </span>
+                    <span id="home-ad-slots-badge" class="font-mono text-[11px] bg-slate-950/80 px-2 py-0.5 rounded-lg text-amber-400">0/25</span>
+                </button>
+
                 <button onclick="switchTab('shop')" class="w-full py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                     <span data-i18n="btn_goto_shop">Buy or Upgrade Hashrate Power (GH/s) →</span>
@@ -408,7 +439,7 @@
                 <div id="rigs-shop-container" class="space-y-2.5"></div>
             </div>
 
-            <!-- VIP Direct Purchase Packages (18%-25% Monthly Yield, 140% Total Cap) -->
+            <!-- VIP Direct Purchase Packages -->
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
@@ -454,12 +485,63 @@
                     <div>
                         <div class="text-[11px] text-slate-400" data-i18n="ad_daily_limit">Today's Ad Slots:</div>
                         <div class="text-sm font-black text-white mt-0.5">
-                            <span id="ads-watched-today" class="text-emerald-400">0</span> / 20 <span data-i18n="ad_unit">Ads</span>
+                            <span id="ads-watched-today" class="text-emerald-400">0</span> / 25 <span data-i18n="ad_unit">Ads</span>
                         </div>
                     </div>
                     <button onclick="startRevenueShareAd()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 active:scale-95 transition">
                         <i data-lucide="tv" class="w-4 h-4"></i>
                         <span data-i18n="btn_watch_ad">Watch Ad (+15 Pts)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Extra Ad Earning Options Grid -->
+            <div class="grid grid-cols-1 gap-2.5">
+                <div class="glass-card rounded-2xl p-3.5 border-amber-500/30 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+                            <i data-lucide="gift" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black text-white" data-i18n="ad_chest_title">Sponsor Mystery Chest</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="ad_chest_desc">Watch 1 ad to win +10 to +45 bonus points!</div>
+                        </div>
+                    </div>
+                    <button onclick="openAdModal('mysteryChest')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shrink-0 active:scale-95 transition" data-i18n="btn_open_chest_ad">
+                        Open (Ad)
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 border-cyan-500/30 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black text-white">
+                                <span data-i18n="ad_combo_title">3-Ad Daily Milestone</span>
+                                (<span id="ad-milestone-progress" class="text-cyan-400 font-mono">0/3</span>)
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="ad_combo_desc">Watch 3 ads today to unlock +60 bonus pts!</div>
+                        </div>
+                    </div>
+                    <button id="btn-claim-ad-milestone" onclick="claimAdMilestoneBonus()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shrink-0 active:scale-95 transition" data-i18n="btn_claim_milestone">
+                        +60 Pts
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 border-emerald-500/30 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                            <i data-lucide="fast-forward" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black text-white" data-i18n="ad_instant_1h_title">Instant +1 Hour Mining Yield</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="ad_instant_1h_desc">Instantly adds 1 hour of your rig's output to Vault!</div>
+                        </div>
+                    </div>
+                    <button onclick="openAdModal('instant1h')" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs shrink-0 active:scale-95 transition" data-i18n="btn_instant_1h_ad">
+                        +1h (Ad)
                     </button>
                 </div>
             </div>
@@ -474,9 +556,14 @@
                     <span id="checkin-status-badge" class="text-[11px] text-emerald-400 font-bold">Ready</span>
                 </div>
                 <div id="daily-streak-grid" class="grid grid-cols-7 gap-1.5 mb-3"></div>
-                <button onclick="claimDailyCheckin()" id="btn-claim-daily" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95">
-                    Claim Today's Reward
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="claimDailyCheckin(1)" id="btn-claim-daily" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95">
+                        Claim (1x)
+                    </button>
+                    <button onclick="claimDailyCheckinWith2xAd()" id="btn-claim-daily-2x" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs transition active:scale-95" data-i18n="btn_daily_2x_ad">
+                        2x Reward (Ad)
+                    </button>
+                </div>
             </div>
 
             <!-- Social & Channel Missions -->
@@ -807,17 +894,24 @@
     <!-- ========================================== -->
     <script>
         /**
-         * 10-LANGUAGE DICTIONARY
+         * 10-LANGUAGE DICTIONARY (ALL DIGITS STANDARDIZED TO 0-9 ACROSS ALL LANGUAGES)
          */
         const EN_BASE = {
             dir: 'ltr', code: 'EN', defaultUser: 'Miner',
+            header_connect_wallet: 'Connect',
+            header_wallet_connected: 'TON Ready',
             rev_share_badge: '55% User Revenue Share',
             yield_sec: 'Per Second', yield_hour: 'Per Hour', yield_day: 'Est. 24h USD',
-            boost_label: 'Turbo Boost:', boost_inactive: 'Inactive', boost_active: '1.5x Speed Active',
+            boost_label: 'Turbo:', boost_inactive: 'Off', boost_active: '1.5x Active',
             boost_cooldown: 'Cooldown',
-            boost_hint: '1.5x Mining Speed for 15 mins', btn_turbo_ad: '1.5x Speed (Ad)',
+            boost_hint: '1.5x Speed (15m)', btn_turbo_ad: '1.5x Speed (Ad)',
+            energy_refill_title: 'Tap Energy', energy_refill_sub: 'Refill +5.00 pts',
+            btn_refill_energy_ad: 'Refill Energy (Ad)',
+            home_quick_ad_btn: 'Watch Ad: +15 Pts + 2 GH/s',
             game_combo_label: 'Combo:',
-            toast_surge_full: 'Surge Full! +0.25 bonus pts added to vault!',
+            toast_surge_full: 'Surge Full! +0.05 bonus pts added to vault!',
+            toast_tap_cap_reached: 'Hourly tap energy depleted! Watch Refill Ad or wait.',
+            toast_energy_refilled: 'Tap Energy refilled (+5.00 pts quota)!',
             vault_title: 'Mined Vault (6h Cap)', vault_cap_label: '6h Vault Capacity:', vault_usd_val: 'Value:',
             btn_claim_1x: 'Claim (1x)', btn_claim_2x: '2x Claim (Ad)',
             btn_goto_shop: 'Buy or Upgrade Hashrate Power (GH/s) →',
@@ -837,10 +931,20 @@
             ad_badge: '55% Ad Revenue Share',
             ad_card_title: 'Watch Ad → +15 Pts ($0.0015) + 2 GH/s',
             ad_card_desc: 'Earn +15 points ($0.0015 revenue share credited to Pending 14d Verification) PLUS a +2 GH/s speed boost for 2 hours!',
+            ad_chest_title: 'Sponsor Mystery Chest',
+            ad_chest_desc: 'Watch 1 ad to win +10 to +45 bonus points!',
+            btn_open_chest_ad: 'Open (Ad)',
+            ad_combo_title: '3-Ad Daily Milestone',
+            ad_combo_desc: 'Watch 3 ads today to unlock +60 bonus pts!',
+            btn_claim_milestone: '+60 Pts',
+            ad_instant_1h_title: 'Instant +1 Hour Mining Yield',
+            ad_instant_1h_desc: "Instantly adds 1 hour of your rig's output to Vault!",
+            btn_instant_1h_ad: '+1h (Ad)',
             temp_ad_gh_label: 'Active Ad Boost Power:',
             ad_daily_limit: "Today's Ad Slots:", ad_unit: 'Ads', btn_watch_ad: 'Watch Ad (+15 Pts)',
             daily_title: 'Daily Check-in Reward', daily_ready: 'Ready', daily_done: 'Completed', daily_day: 'Day',
-            btn_claim_daily: 'Claim Day {day} (+{pts} Pts)', btn_claimed_daily: 'Claimed Today ✓',
+            btn_claim_daily: 'Day {day} (+{pts} Pts)', btn_claimed_daily: 'Claimed Today ✓',
+            btn_daily_2x_ad: '2x Reward (Ad)',
             tasks_list_title: 'Social & Channel Missions',
             task_tg_channel: 'Join Official Telegram Channel',
             task_tg_news: 'Join Payouts & News Channel',
@@ -892,8 +996,12 @@
             toast_ad_perm_ok: '+1 GH/s permanent mining power added!',
             toast_free_gh_capped: 'Reached 50 GH/s free ad power cap! Upgrade via rigs or VIP packs.',
             toast_free_monthly_capped: 'Monthly $2.00 free earnings cap reached! Upgrade VIP power to unlock unlimited earnings.',
-            toast_ad_limit: 'Daily ad limit (20/20) reached.',
+            toast_ad_limit: 'Daily ad limit (25/25) reached.',
             toast_ad_rev_ok: '+15 pts ($0.0015) added to 14d Pending + 2 GH/s active for 2h!',
+            toast_chest_won: 'Mystery Chest opened! +{pts} pts added to 14d Pending!',
+            toast_milestone_need: 'Watch {rem} more ads today to unlock +60 pts!',
+            toast_milestone_done: 'Daily 3-Ad Milestone claimed! +60 pts added!',
+            toast_instant_1h_ok: 'Instant +1 hour yield (+{pts} pts) added to Vault!',
             toast_daily_claimed: 'Daily reward already claimed today.',
             toast_daily_success: 'Day {day} reward (+{pts} pts) added to 14d Pending!',
             toast_need_refs: 'Invite at least {count} friends first.',
@@ -915,44 +1023,61 @@
             en: EN_BASE,
             fa: {
                 ...EN_BASE, dir: 'rtl', code: 'FA', defaultUser: 'ماینر',
-                rev_share_badge: '۵۵٪ سهم درآمد کاربران',
-                yield_sec: 'در ثانیه', yield_hour: 'در ساعت', yield_day: 'تخمین ۲۴ ساعته',
-                boost_label: 'توربو بوست:', boost_inactive: 'غیرفعال', boost_active: 'سرعت ۱.۵x فعال است',
-                boost_cooldown: 'زمان انتظار',
-                boost_hint: '۱.۵ برابر سرعت ماین به مدت ۱۵ دقیقه', btn_turbo_ad: 'سرعت ۱.۵x (تبلیغ)',
+                header_connect_wallet: 'اتصال کیف‌پول',
+                header_wallet_connected: 'TON متصل',
+                rev_share_badge: '55% سهم درآمد کاربران',
+                yield_sec: 'در ثانیه', yield_hour: 'در ساعت', yield_day: 'تخمین 24 ساعته',
+                boost_label: 'توربو:', boost_inactive: 'خاموش', boost_active: '1.5x فعال',
+                boost_cooldown: 'انتظار',
+                boost_hint: '1.5x سرعت (15د)', btn_turbo_ad: 'سرعت 1.5x (تبلیغ)',
+                energy_refill_title: 'انرژی کلیک', energy_refill_sub: 'شارژ +5.00 امتیاز',
+                btn_refill_energy_ad: 'شارژ انرژی (تبلیغ)',
+                home_quick_ad_btn: 'تماشای تبلیغ: +15 امتیاز + 2 GH/s',
                 game_combo_label: 'کمبو:',
-                toast_surge_full: 'شارژ کامل شد! +0.25 امتیاز هدیه به مخزن اضافه شد!',
-                vault_title: 'مخزن استخراج (سقف ۶ ساعته)', vault_cap_label: 'ظرفیت ۶ ساعته مخزن:', vault_usd_val: 'ارزش دلاری:',
-                btn_claim_1x: 'برداشت (1x)', btn_claim_2x: 'برداشت ۲ برابر (تبلیغ)',
+                toast_surge_full: 'شارژ کامل شد! +0.05 امتیاز هدیه به مخزن اضافه شد!',
+                toast_tap_cap_reached: 'انرژی کلیک این ساعت تمام شد! دکمه شارژ انرژی (تبلیغ) را بزنید.',
+                toast_energy_refilled: 'انرژی کلیک شما به 5.00 امتیاز شارژ شد!',
+                vault_title: 'مخزن استخراج (سقف 6 ساعته)', vault_cap_label: 'ظرفیت 6 ساعته مخزن:', vault_usd_val: 'ارزش دلاری:',
+                btn_claim_1x: 'برداشت (1x)', btn_claim_2x: 'برداشت 2x (تبلیغ)',
                 btn_goto_shop: 'خرید و ارتقای قدرت ماینر (GH/s) ←',
                 shop_sec_a_badge: 'قدرت رایگان با تبلیغ',
                 shop_sec_a_title: 'تماشای تبلیغ ← +1 GH/s قدرت دائمی',
-                shop_sec_a_desc: 'با دیدن تبلیغ، قدرت ماین ابری (+1 GH/s تا سقف ۵۰ GH/s رایگان) و ظرفیت مخزن ۶ ساعته خود را افزایش دهید!',
+                shop_sec_a_desc: 'با دیدن تبلیغ، قدرت ماین ابری (+1 GH/s تا سقف 50 GH/s رایگان) و ظرفیت مخزن 6 ساعته خود را افزایش دهید!',
                 free_gh_cap_label: 'سقف قدرت رایگان تبلیغ:',
                 btn_ad_perm_gh: 'تماشای تبلیغ (+1 GH/s دائمی)',
                 shop_sec_b_title: 'ارتقای سخت‌افزار (با امتیاز تاییدشده)',
-                shop_sec_c_title: 'پکیج‌های VIP (۱۸٪ تا ۲۵٪ سود ماهانه)',
-                cap_140_badge: 'سقف بازگشت ۱۴۰٪',
-                rig_1_name: 'نود ابری v1', rig_1_desc: '+2 GH/s و +1.80 ظرفیت مخزن (۶س)',
-                rig_2_name: 'دستگاه ASIC S21', rig_2_desc: '+10 GH/s و +9.00 ظرفیت مخزن (۶س)',
-                rig_3_name: 'سرور کوانتومی', rig_3_desc: '+45 GH/s و +40.50 ظرفیت مخزن (۶س)',
+                shop_sec_c_title: 'پکیج‌های VIP (18% تا 25% سود ماهانه)',
+                cap_140_badge: 'سقف بازگشت 140%',
+                rig_1_name: 'نود ابری v1', rig_1_desc: '+2 GH/s و +1.80 ظرفیت مخزن (6س)',
+                rig_2_name: 'دستگاه ASIC S21', rig_2_desc: '+10 GH/s و +9.00 ظرفیت مخزن (6س)',
+                rig_3_name: 'سرور کوانتومی', rig_3_desc: '+45 GH/s و +40.50 ظرفیت مخزن (6س)',
                 pack_1_name: 'پکیج استارتر نود', pack_2_name: 'پکیج حرفه‌ای ریگ', pack_3_name: 'کلاستر دیتاسنتر',
-                roi_label: '{pct}٪ ماهانه', owned_prefix: 'تعداد:',
-                ad_badge: '۵۵٪ تقسیم درآمد تبلیغات',
+                roi_label: '{pct}% ماهانه', owned_prefix: 'تعداد:',
+                ad_badge: '55% تقسیم درآمد تبلیغات',
                 ad_card_title: 'تماشای تبلیغ ← +15 امتیاز ($0.0015) + 2 GH/s',
-                ad_card_desc: 'با دیدن تبلیغ، +15 امتیاز ($0.0015 در انتظار تایید ۱۴ روزه) و +2 GH/s بوست سرعت ۲ ساعته دریافت کنید!',
+                ad_card_desc: 'با دیدن تبلیغ، +15 امتیاز ($0.0015 در انتظار تایید 14 روزه) و +2 GH/s بوست سرعت 2 ساعته دریافت کنید!',
+                ad_chest_title: 'صندوق شانس اسپانسری',
+                ad_chest_desc: '1 تبلیغ ببینید و بین +10 تا +45 امتیاز هدیه بگیرید!',
+                btn_open_chest_ad: 'باز کردن (تبلیغ)',
+                ad_combo_title: 'جایزه 3 تبلیغ روزانه',
+                ad_combo_desc: 'امروز 3 تبلیغ ببینید و +60 امتیاز ویژه بگیرید!',
+                btn_claim_milestone: '+60 امتیاز',
+                ad_instant_1h_title: 'تولید آنی 1 ساعت ماینر',
+                ad_instant_1h_desc: 'معادل 1 ساعت کامل استخراج ریگ شما به مخزن اضافه می‌شود!',
+                btn_instant_1h_ad: '+1 ساعت (تبلیغ)',
                 temp_ad_gh_label: 'قدرت بوست تبلیغ فعال:',
                 ad_daily_limit: 'سهمیه تبلیغ امروز:', ad_unit: 'تبلیغ', btn_watch_ad: 'دیدن تبلیغ (+15 امتیاز)',
                 daily_title: 'پاداش حضور روزانه', daily_ready: 'آماده', daily_done: 'تکمیل شد', daily_day: 'روز',
-                btn_claim_daily: 'دریافت روز {day} (+{pts} امتیاز)', btn_claimed_daily: 'امروز دریافت شد ✓',
+                btn_claim_daily: 'روز {day} (+{pts} امتیاز)', btn_claimed_daily: 'امروز دریافت شد ✓',
+                btn_daily_2x_ad: 'پاداش 2x (تبلیغ)',
                 tasks_list_title: 'ماموریت‌های شبکه‌های اجتماعی',
                 task_tg_channel: 'عضویت در کانال رسمی تلگرام',
                 task_tg_news: 'عضویت در کانال پرداخت‌ها و اخبار',
                 task_follow_x: 'دنبال کردن صفحه X (توییتر)',
-                task_invite_3: 'دعوت از حداقل ۳ ماینر فعال',
+                task_invite_3: 'دعوت از حداقل 3 ماینر فعال',
                 btn_task_start: 'شروع', btn_task_verify: 'تایید و دریافت', btn_task_done: 'انجام شد ✓',
                 ref_banner_title: 'دعوت دوستان = +2 GH/s + پورسانت',
-                ref_banner_desc: 'به ازای هر دوست تاییدشده +2 GH/s قدرت دائمی، ۱۰٪ از ماین او و ۵٪ از خرید پکیج‌هایش را بگیرید!',
+                ref_banner_desc: 'به ازای هر دوست تاییدشده +2 GH/s قدرت دائمی، 10% از ماین او و 5% از خرید پکیج‌هایش را بگیرید!',
                 ref_box1_title: 'پاداش دعوت', ref_box1_sub: 'قدرت دائمی',
                 ref_box2_title: 'سهم استخراج', ref_box2_sub: 'از ماین دوستان',
                 ref_box3_title: 'پورسانت خرید', ref_box3_sub: 'از خرید پکیج',
@@ -961,10 +1086,10 @@
                 ref_friends_list: 'دوستان دعوت‌شده', ref_total_gh: 'قدرت هدیه:',
                 ref_empty: 'هنوز دوستی دعوت نکرده‌اید.',
                 wallet_avail_bal: 'موجودی قابل برداشت', wallet_equiv_pts: 'امتیاز تاییدشده:', wallet_ton_equiv: 'نرخ TON',
-                wallet_pending_title: 'در انتظار تایید ۱۴ روزه (تسویه تبلیغ)',
-                btn_clear_demo: 'تست آزادسازی ۱۴ روزه',
+                wallet_pending_title: 'در انتظار تایید 14 روزه (تسویه تبلیغ)',
+                btn_clear_demo: 'تست آزادسازی 14 روزه',
                 free_monthly_cap_label: 'سقف درآمد رایگان ماهانه ($2.00):',
-                vip_cap_label: 'پیشرفت سقف بازگشت ۱۴۰٪ VIP:',
+                vip_cap_label: 'پیشرفت سقف بازگشت 140% VIP:',
                 wallet_min_prog: 'حد نصاب برداشت ($5.00):', wallet_payout_title: 'درخواست برداشت',
                 btn_connect_ton: 'اتصال کیف پول TON', wallet_net_label: 'شبکه پرداخت:',
                 wallet_addr_label: 'آدرس کیف پول:', wallet_addr_ph: 'مثال: UQBx7... یا آدرس TRC20',
@@ -972,42 +1097,46 @@
                 btn_submit_withdraw: 'ثبت درخواست برداشت',
                 wallet_history_title: 'تاریخچه تراکنش‌ها', wallet_no_tx: 'تراکنشی ثبت نشده است.',
                 status_paid: 'پرداخت شده', status_pending: 'در انتظار تایید',
-                demo_footer: 'ماینر ابری ۱۰ زبانه (نرخ واقعی)', btn_reset_demo: 'بازنشانی دمو',
-                ad_modal_badge: 'تبلیغ ویدیویی اسپانسری (۵ ثانیه)', ad_modal_sponsor: 'استخراج ابری TON و دیفای',
-                ad_modal_sub: '۵۵٪ سهم درآمد تبلیغات را بگیرید و ریگ خود را ارتقا دهید!',
+                demo_footer: 'ماینر ابری 10 زبانه (نرخ واقعی)', btn_reset_demo: 'بازنشانی دمو',
+                ad_modal_badge: 'تبلیغ ویدیویی اسپانسری (5 ثانیه)', ad_modal_sponsor: 'استخراج ابری TON و دیفای',
+                ad_modal_sub: '55% سهم درآمد تبلیغات را بگیرید و ریگ خود را ارتقا دهید!',
                 ad_countdown: 'در حال پخش تبلیغ ({sec} ثانیه)...', ad_wait_btn: 'لطفاً {sec} ثانیه صبر کنید...',
                 ad_finished: 'تبلیغ تمام شد! پاداش را دریافت کنید:',
-                ad_claim_claim2x: 'دریافت ۲ برابر مخزن (به انتظار ۱۴ روزه)',
-                ad_claim_turbo: 'فعال‌سازی سرعت ۱.۵x (۱۵ دقیقه)',
+                ad_claim_claim2x: 'دریافت 2 برابر مخزن (به انتظار 14 روزه)',
+                ad_claim_turbo: 'فعال‌سازی سرعت 1.5x (15 دقیقه)',
                 ad_claim_perm_gh: 'دریافت +1 GH/s قدرت دائمی',
-                ad_claim_rev_share: 'دریافت +15 امتیاز ($0.0015) + 2 GH/s (۲س)',
+                ad_claim_rev_share: 'دریافت +15 امتیاز ($0.0015) + 2 GH/s (2س)',
                 checkout_badge: 'فعال‌سازی قدرت VIP',
                 btn_pay_ton: 'پرداخت با کیف پول TON (دمو)', btn_pay_stars: 'پرداخت با تلگرام استارز (دمو)',
                 nav_miner: 'ماینر', nav_shop: 'خرید قدرت', nav_tasks: 'تسک و تبلیغ', nav_referrals: 'رفرال', nav_wallet: 'کیف پول',
                 toast_nothing_claim: 'صبر کنید تا ماینر حداقل 0.01 امتیاز استخراج کند!',
-                toast_claimed: '+{pts} امتیاز به بخش در انتظار تایید ۱۴ روزه اضافه شد!',
+                toast_claimed: '+{pts} امتیاز به بخش در انتظار تایید 14 روزه اضافه شد!',
                 toast_offline_mined: 'خوش آمدید! ماینینگ آفلاین +{pts} امتیاز تولید کرد!',
-                toast_turbo_ok: 'سرعت توربو ۱.۵x به مدت ۱۵ دقیقه فعال شد!',
+                toast_turbo_ok: 'سرعت توربو 1.5x به مدت 15 دقیقه فعال شد!',
                 toast_turbo_cd: 'توربو بوست در زمان انتظار است. کمی صبر کنید!',
                 toast_no_coins: 'امتیاز تاییدشده کافی برای این ارتقا ندارید!',
                 toast_rig_bought: '{name} ارتقا یافت! +{gh} GH/s اضافه شد!',
-                toast_vip_bought: 'پکیج VIP فعال شد! +{gh} GH/s ({pct}٪ سود ماهانه، سقف ۱۴۰٪)!',
-                toast_vip_cap_done: 'سقف بازگشت ۱۴۰٪ پکیج VIP تکمیل شد و قدرت آن به پایان رسید.',
+                toast_vip_bought: 'پکیج VIP فعال شد! +{gh} GH/s ({pct}% سود ماهانه، سقف 140%)!',
+                toast_vip_cap_done: 'سقف بازگشت 140% پکیج VIP تکمیل شد و قدرت آن به پایان رسید.',
                 toast_ad_perm_ok: '+1 GH/s قدرت استخراج دائمی اضافه شد!',
-                toast_free_gh_capped: 'به سقف ۵۰ GH/s قدرت رایگان رسیدید! از طریق دستگاه‌ها یا VIP ارتقا دهید.',
+                toast_free_gh_capped: 'به سقف 50 GH/s قدرت رایگان رسیدید! از طریق دستگاه‌ها یا VIP ارتقا دهید.',
                 toast_free_monthly_capped: 'سقف درآمد رایگان ماهانه ($2.00) پر شد! با خرید VIP درآمد را نامحدود کنید.',
-                toast_ad_limit: 'سهمیه تبلیغ امروز (۲۰/۲۰) تمام شده است.',
-                toast_ad_rev_ok: '+15 امتیاز ($0.0015) + بوست 2 GH/s به مدت ۲ ساعت فعال شد!',
+                toast_ad_limit: 'سهمیه تبلیغ امروز (25/25) تمام شده است.',
+                toast_ad_rev_ok: '+15 امتیاز ($0.0015) + بوست 2 GH/s به مدت 2 ساعت فعال شد!',
+                toast_chest_won: 'صندوق باز شد! +{pts} امتیاز به بخش در انتظار 14 روزه اضافه شد!',
+                toast_milestone_need: 'امروز {rem} تبلیغ دیگر ببینید تا +60 امتیاز باز شود!',
+                toast_milestone_done: 'پاداش 3 تبلیغ روزانه (+60 امتیاز) دریافت شد!',
+                toast_instant_1h_ok: 'تولید آنی 1 ساعت (+{pts} امتیاز) به مخزن اضافه شد!',
                 toast_daily_claimed: 'پاداش روزانه امروز قبلاً دریافت شده است.',
-                toast_daily_success: 'پاداش روز {day} (+{pts} امتیاز) به انتظار ۱۴ روزه اضافه شد!',
+                toast_daily_success: 'پاداش روز {day} (+{pts} امتیاز) به انتظار 14 روزه اضافه شد!',
                 toast_need_refs: 'ابتدا حداقل {count} دوست دعوت کنید.',
                 toast_task_verify_hint: 'ماموریت را انجام دهید، سپس روی «تایید و دریافت» بزنید.',
-                toast_task_done: 'ماموریت تایید شد! +{pts} امتیاز به انتظار ۱۴ روزه اضافه شد!',
+                toast_task_done: 'ماموریت تایید شد! +{pts} امتیاز به انتظار 14 روزه اضافه شد!',
                 toast_copied: 'لینک دعوت کپی شد!',
                 toast_ref_joined: '{name} عضو شد! +2 GH/s و +25 امتیاز اضافه شد!',
                 toast_ref_welcome: 'از طریق لینک دعوت وارد شدید! +50 امتیاز هدیه گرفتید!',
                 toast_ton_connected: 'کیف پول TON متصل شد!',
-                toast_pending_cleared: 'امتیازهای ۱۴ روزه آزاد و به موجودی قابل برداشت اضافه شدند!',
+                toast_pending_cleared: 'امتیازهای 14 روزه آزاد و به موجودی قابل برداشت اضافه شدند!',
                 toast_bad_addr: 'یک آدرس معتبر TON (شروع با UQ/EQ) یا TRC20 (شروع با T) وارد کنید.',
                 toast_min_withdraw: 'حداقل مبلغ برداشت ${min} است.',
                 toast_insufficient: 'موجودی قابل برداشت کافی نیست.',
@@ -1018,8 +1147,8 @@
                 ...EN_BASE, dir: 'ltr', code: 'RU', defaultUser: 'Майнер',
                 rev_share_badge: '55% доля дохода игроков',
                 yield_sec: 'В секунду', yield_hour: 'В час', yield_day: 'За 24ч USD',
-                boost_label: 'Турбо Буст:', boost_inactive: 'Неактивен', boost_active: 'Скорость 1.5x активна',
-                boost_cooldown: 'Перезарядка', boost_hint: '1.5x скорость на 15 мин', btn_turbo_ad: '1.5x Скорость (Ad)',
+                boost_label: 'Турбо:', boost_inactive: 'Выкл', boost_active: 'Скорость 1.5x',
+                boost_cooldown: 'Ожидание', boost_hint: '1.5x скорость на 15 мин', btn_turbo_ad: '1.5x Скорость (Ad)',
                 vault_title: 'Хранилище (лимит 6ч)', vault_cap_label: 'Объем за 6ч:', vault_usd_val: 'Стоимость:',
                 btn_claim_1x: 'Забрать (1x)', btn_claim_2x: 'Забрать 2x (Ad)',
                 btn_goto_shop: 'Купить или улучшить мощность (GH/s) →',
@@ -1031,7 +1160,7 @@
                 ad_badge: '55% доля от рекламы', ad_card_title: 'Реклама → +15 очков ($0.0015) + 2 GH/s',
                 btn_watch_ad: 'Смотреть (+15 очков)',
                 daily_title: 'Ежедневный бонус', daily_ready: 'Доступно', daily_done: 'Получено', daily_day: 'День',
-                btn_claim_daily: 'Забрать День {day} (+{pts})', btn_claimed_daily: 'Получено сегодня ✓',
+                btn_claim_daily: 'День {day} (+{pts})', btn_claimed_daily: 'Получено сегодня ✓',
                 tasks_list_title: 'Социальные задания', btn_task_start: 'Начать', btn_task_verify: 'Проверить', btn_task_done: 'Готово ✓',
                 ref_banner_title: 'Друзья = +2 GH/s + Комиссия',
                 btn_copy: 'Копия', btn_share_tg: 'Отправить в Telegram', btn_test_ref: 'Тест друга',
@@ -1045,7 +1174,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'ES', defaultUser: 'Minero',
                 rev_share_badge: '55% Reparto al Usuario',
                 yield_sec: 'Por Segundo', yield_hour: 'Por Hora', yield_day: 'Est. 24h USD',
-                boost_label: 'Turbo Boost:', boost_inactive: 'Inactivo', boost_active: 'Velocidad 1.5x Activa',
+                boost_label: 'Turbo:', boost_inactive: 'Inactivo', boost_active: 'Velocidad 1.5x',
                 btn_turbo_ad: 'Velocidad 1.5x (Ad)',
                 vault_title: 'Bóveda (Límite 6h)', vault_cap_label: 'Capacidad 6h:', vault_usd_val: 'Valor:',
                 btn_claim_1x: 'Reclamar (1x)', btn_claim_2x: 'Reclamar 2x (Ad)',
@@ -1054,7 +1183,7 @@
                 roi_label: '{pct}% Mensual', owned_prefix: 'Tienes:',
                 ad_badge: '55% Ingresos de Anuncios', btn_watch_ad: 'Ver Anuncio (+15 Pts)',
                 daily_title: 'Recompensa Diaria', daily_day: 'Día',
-                btn_claim_daily: 'Reclamar Día {day} (+{pts} Pts)', btn_claimed_daily: 'Reclamado Hoy ✓',
+                btn_claim_daily: 'Día {day} (+{pts} Pts)', btn_claimed_daily: 'Reclamado Hoy ✓',
                 tasks_list_title: 'Misiones Sociales', btn_task_start: 'Iniciar', btn_task_verify: 'Verificar', btn_task_done: 'Hecho ✓',
                 ref_banner_title: 'Invita Amigos = +2 GH/s + Comisiones',
                 btn_copy: 'Copiar', btn_share_tg: 'Compartir en Telegram', btn_test_ref: 'Probar Invitación',
@@ -1064,26 +1193,28 @@
             },
             ar: {
                 ...EN_BASE, dir: 'rtl', code: 'AR', defaultUser: 'مُعدِّن',
-                rev_share_badge: '٥٥٪ حصة أرباح المستخدم',
-                yield_sec: 'في الثانية', yield_hour: 'في الساعة', yield_day: 'تقدير ٢٤ ساعة',
-                boost_label: 'توربو بوست:', boost_inactive: 'غير نشط', boost_active: 'سرعة 1.5x نشطة',
-                boost_hint: 'سرعة تعدين 1.5x لمدة ١٥ دقيقة', btn_turbo_ad: 'سرعة 1.5x (إعلان)',
-                vault_title: 'خزينة التعدين (حد ٦ ساعات)', vault_cap_label: 'سعة الخزينة (٦س):', vault_usd_val: 'القيمة:',
+                header_connect_wallet: 'ربط المحفظة',
+                header_wallet_connected: 'TON متصل',
+                rev_share_badge: '55% حصة أرباح المستخدم',
+                yield_sec: 'في الثانية', yield_hour: 'في الساعة', yield_day: 'تقدير 24 ساعة',
+                boost_label: 'توربو:', boost_inactive: 'متوقف', boost_active: 'سرعة 1.5x',
+                boost_hint: 'سرعة 1.5x لمدة 15 دقيقة', btn_turbo_ad: 'سرعة 1.5x (إعلان)',
+                vault_title: 'خزينة التعدين (حد 6 ساعات)', vault_cap_label: 'سعة الخزينة (6س):', vault_usd_val: 'القيمة:',
                 btn_claim_1x: 'جمع (1x)', btn_claim_2x: 'جمع مضاعف 2x (إعلان)',
                 btn_goto_shop: 'شراء أو ترقية قوة التعدين (GH/s) ←',
                 shop_sec_a_badge: 'قوة مجانية بالإعلانات', shop_sec_a_title: 'شاهد إعلان ← +1 GH/s قوة دائمة',
                 btn_ad_perm_gh: 'شاهد إعلان (+1 GH/s للأبد)',
-                shop_sec_b_title: 'ترقية الأجهزة (بالنقاط)', shop_sec_c_title: 'باقات VIP (عائد شهري ١٨٪–٢٥٪)',
-                roi_label: '{pct}٪ شهرياً', owned_prefix: 'المملوك:',
-                ad_badge: '٥٥٪ مشاركة أرباح الإعلانات', ad_card_title: 'شاهد إعلان ← +15 نقطة ($0.0015) + 2 GH/s',
+                shop_sec_b_title: 'ترقية الأجهزة (بالنقاط)', shop_sec_c_title: 'باقات VIP (عائد شهري 18%–25%)',
+                roi_label: '{pct}% شهرياً', owned_prefix: 'المملوك:',
+                ad_badge: '55% مشاركة أرباح الإعلانات', ad_card_title: 'شاهد إعلان ← +15 نقطة ($0.0015) + 2 GH/s',
                 btn_watch_ad: 'شاهد إعلان (+15 نقطة)',
                 daily_title: 'مكافأة الدخول اليومي', daily_ready: 'جاهز', daily_done: 'مكتمل', daily_day: 'يوم',
-                btn_claim_daily: 'استلم مكافأة اليوم {day} (+{pts})', btn_claimed_daily: 'تم الاستلام اليوم ✓',
+                btn_claim_daily: 'اليوم {day} (+{pts})', btn_claimed_daily: 'تم الاستلام اليوم ✓',
                 tasks_list_title: 'مهام القنوات والتواصل', btn_task_start: 'ابدأ', btn_task_verify: 'تحقق واستلم', btn_task_done: 'تم ✓',
                 ref_banner_title: 'ادعُ أصدقاءك = +2 GH/s + عمولات',
                 btn_copy: 'نسخ', btn_share_tg: 'مشاركة عبر تيليجرام', btn_test_ref: 'تجربة دعوة',
                 ref_friends_list: 'الأصدقاء المدعوون',
-                wallet_avail_bal: 'الرصيد المتاح للسحب', wallet_pending_title: 'قيد التحقق لمدة ١٤ يوماً',
+                wallet_avail_bal: 'الرصيد المتاح للسحب', wallet_pending_title: 'قيد التحقق لمدة 14 يوماً',
                 btn_connect_ton: 'ربط محفظة TON', btn_submit_withdraw: 'إرسال طلب السحب',
                 wallet_history_title: 'سجل المعاملات',
                 nav_miner: 'المعدّن', nav_shop: 'المتجر', nav_tasks: 'المهام', nav_referrals: 'الإحالات', nav_wallet: 'المحفظة'
@@ -1092,7 +1223,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'TR', defaultUser: 'Madenci',
                 rev_share_badge: '%55 Kullanıcı Gelir Payı',
                 yield_sec: 'Saniyede', yield_hour: 'Saatte', yield_day: 'Tahmini 24s USD',
-                boost_label: 'Turbo Hız:', boost_inactive: 'Pasif', boost_active: '1.5x Hız Aktif',
+                boost_label: 'Turbo:', boost_inactive: 'Pasif', boost_active: '1.5x Aktif',
                 btn_turbo_ad: '1.5x Hız (Reklam)',
                 vault_title: 'Madencilik Kasası (6s)', vault_cap_label: '6s Kasa Kapasitesi:', vault_usd_val: 'Değer:',
                 btn_claim_1x: 'Topla (1x)', btn_claim_2x: '2x Topla (Reklam)',
@@ -1101,7 +1232,7 @@
                 roi_label: 'Aylık %{pct}', owned_prefix: 'Sahip:',
                 ad_badge: '%55 Reklam Gelir Payı', btn_watch_ad: 'Reklam İzle (+15 Puan)',
                 daily_title: 'Günlük Giriş Ödülü', daily_day: 'Gün',
-                btn_claim_daily: 'Gün {day} Ödülünü Al (+{pts})', btn_claimed_daily: 'Bugün Alındı ✓',
+                btn_claim_daily: 'Gün {day} (+{pts})', btn_claimed_daily: 'Bugün Alındı ✓',
                 tasks_list_title: 'Sosyal Görevler',
                 ref_banner_title: 'Arkadaş Davet Et = +2 GH/s + Komisyon',
                 btn_copy: 'Kopyala', btn_share_tg: 'Telegramda Paylaş', btn_test_ref: 'Davet Testi',
@@ -1113,7 +1244,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'PT', defaultUser: 'Minerador',
                 rev_share_badge: '55% Divisão de Receita',
                 yield_sec: 'Por Segundo', yield_hour: 'Por Hora', yield_day: 'Est. 24h USD',
-                boost_label: 'Turbo Boost:', boost_inactive: 'Inativo', boost_active: 'Velocidade 1.5x Ativa',
+                boost_label: 'Turbo:', boost_inactive: 'Inativo', boost_active: 'Velocidade 1.5x',
                 btn_turbo_ad: 'Velocidade 1.5x (Ad)',
                 vault_title: 'Cofre Minerado (6h)', vault_cap_label: 'Capacidade 6h:', vault_usd_val: 'Valor:',
                 btn_claim_1x: 'Coletar (1x)', btn_claim_2x: 'Coletar 2x (Ad)',
@@ -1122,7 +1253,7 @@
                 roi_label: '{pct}% Mensal', owned_prefix: 'Possui:',
                 ad_badge: '55% Receita de Anúncios', btn_watch_ad: 'Ver Anúncio (+15 Pts)',
                 daily_title: 'Recompensa Diária', daily_day: 'Dia',
-                btn_claim_daily: 'Resgatar Dia {day} (+{pts} Pts)', btn_claimed_daily: 'Resgatado Hoje ✓',
+                btn_claim_daily: 'Dia {day} (+{pts} Pts)', btn_claimed_daily: 'Resgatado Hoje ✓',
                 tasks_list_title: 'Missões Sociais',
                 ref_banner_title: 'Convide Amigos = +2 GH/s + Comissões',
                 btn_copy: 'Copiar', btn_share_tg: 'Compartilhar no Telegram', btn_test_ref: 'Testar Convite',
@@ -1134,7 +1265,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'FR', defaultUser: 'Mineur',
                 rev_share_badge: '55% Partage des Revenus',
                 yield_sec: 'Par Seconde', yield_hour: 'Par Heure', yield_day: 'Est. 24h USD',
-                boost_label: 'Turbo Boost :', boost_inactive: 'Inactif', boost_active: 'Vitesse 1.5x Active',
+                boost_label: 'Turbo :', boost_inactive: 'Inactif', boost_active: 'Vitesse 1.5x',
                 btn_turbo_ad: 'Vitesse 1.5x (Pub)',
                 vault_title: 'Coffre Miné (6h)', vault_cap_label: 'Capacité 6h :', vault_usd_val: 'Valeur :',
                 btn_claim_1x: 'Réclamer (1x)', btn_claim_2x: 'Réclamer 2x (Pub)',
@@ -1143,7 +1274,7 @@
                 roi_label: '{pct}% Mensuel', owned_prefix: 'Possédé :',
                 ad_badge: '55% Revenus Publicitaires', btn_watch_ad: 'Voir Pub (+15 Pts)',
                 daily_title: 'Récompense Quotidienne', daily_day: 'Jour',
-                btn_claim_daily: 'Réclamer Jour {day} (+{pts} Pts)', btn_claimed_daily: 'Réclamé Aujourd’hui ✓',
+                btn_claim_daily: 'Jour {day} (+{pts} Pts)', btn_claimed_daily: 'Réclamé Aujourd’hui ✓',
                 tasks_list_title: 'Missions Sociales',
                 ref_banner_title: 'Invitez des Amis = +2 GH/s + Commissions',
                 btn_copy: 'Copier', btn_share_tg: 'Partager sur Telegram', btn_test_ref: 'Tester Invitation',
@@ -1155,7 +1286,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'DE', defaultUser: 'Miner',
                 rev_share_badge: '55% Umsatzbeteiligung',
                 yield_sec: 'Pro Sekunde', yield_hour: 'Pro Stunde', yield_day: '24h Schätzung',
-                boost_label: 'Turbo-Boost:', boost_inactive: 'Inaktiv', boost_active: '1.5x Tempo Aktiv',
+                boost_label: 'Turbo:', boost_inactive: 'Inaktiv', boost_active: '1.5x Aktiv',
                 btn_turbo_ad: '1.5x Tempo (Werbung)',
                 vault_title: 'Mining-Tresor (6h)', vault_cap_label: '6h-Kapazität:', vault_usd_val: 'Wert:',
                 btn_claim_1x: 'Abholen (1x)', btn_claim_2x: '2x Abholen (Werbung)',
@@ -1164,7 +1295,7 @@
                 roi_label: '{pct}% Monatlich', owned_prefix: 'Besitz:',
                 ad_badge: '55% Werbeumsatz-Anteil', btn_watch_ad: 'Werbung ansehen (+15 Pkt)',
                 daily_title: 'Täglicher Check-in Bonus', daily_day: 'Tag',
-                btn_claim_daily: 'Tag {day} abholen (+{pts} Pkt)', btn_claimed_daily: 'Heute abgeholt ✓',
+                btn_claim_daily: 'Tag {day} (+{pts} Pkt)', btn_claimed_daily: 'Heute abgeholt ✓',
                 tasks_list_title: 'Soziale Missionen',
                 ref_banner_title: 'Freunde einladen = +2 GH/s + Provision',
                 btn_copy: 'Kopieren', btn_share_tg: 'Auf Telegram teilen', btn_test_ref: 'Einladung testen',
@@ -1176,7 +1307,7 @@
                 ...EN_BASE, dir: 'ltr', code: 'HI', defaultUser: 'माइनर',
                 rev_share_badge: '55% यूज़र रेवेन्यू शेयर',
                 yield_sec: 'प्रति सेकंड', yield_hour: 'प्रति घंटा', yield_day: '24 घंटे अनुमान',
-                boost_label: 'टर्बो बूस्ट:', boost_inactive: 'निष्क्रिय', boost_active: '1.5x स्पीड सक्रिय',
+                boost_label: 'टर्बो:', boost_inactive: 'निष्क्रिय', boost_active: '1.5x सक्रिय',
                 btn_turbo_ad: '1.5x स्पीड (विज्ञापन)',
                 vault_title: 'माइनिंग वॉल्ट (6 घंटे)', vault_cap_label: '6 घंटे वॉल्ट क्षमता:', vault_usd_val: 'मूल्य:',
                 btn_claim_1x: 'क्लेम (1x)', btn_claim_2x: '2x क्लेम (विज्ञापन)',
@@ -1185,7 +1316,7 @@
                 roi_label: '{pct}% मासिक', owned_prefix: 'आपके पास:',
                 ad_badge: '55% विज्ञापन आय हिस्सा', btn_watch_ad: 'विज्ञापन देखें (+15 अंक)',
                 daily_title: 'दैनिक चेक-इन इनाम', daily_day: 'दिन',
-                btn_claim_daily: 'दिन {day} इनाम लें (+{pts} अंक)', btn_claimed_daily: 'आज प्राप्त किया ✓',
+                btn_claim_daily: 'दिन {day} (+{pts} अंक)', btn_claimed_daily: 'आज प्राप्त किया ✓',
                 tasks_list_title: 'सोशल मिशन',
                 ref_banner_title: 'दोस्तों को बुलाएं = +2 GH/s + कमीशन',
                 btn_copy: 'कॉपी', btn_share_tg: 'टेलीग्राम पर शेयर करें', btn_test_ref: 'टेस्ट आमंत्रण',
@@ -1196,19 +1327,22 @@
         };
 
         /**
-         * ECONOMIC & SYSTEM CONSTANTS
+         * ECONOMIC & SYSTEM CONSTANTS (AUDITED & BALANCED)
+         * 10,000 Points = $1.00 USD -> 1 Point = $0.0001
+         * 1 GH/s = 0.15 pts/hour = 3.60 pts/day ($0.00036/day)
          */
-        const STORAGE_KEY = 'dollar_cloud_miner_prod_v8';
+        const STORAGE_KEY = 'dollar_cloud_miner_prod_v9';
         const DEVICE_LOCK_KEY = 'dcm_hardware_fingerprint_v1';
         const POINT_TO_USD_RATE = 0.0001; // 10,000 Points = $1.00 USD
         const TON_PRICE_USD = 5.50;
         const MIN_WITHDRAW_USD = 5.00;
-        const MAX_DAILY_ADS = 20;
+        const MAX_DAILY_ADS = 25;
         const POINTS_PER_GH_PER_HOUR = 0.15;
         const POINTS_PER_GH_PER_SEC = POINTS_PER_GH_PER_HOUR / 3600;
         const VAULT_HOURS = 6;
-        const FREE_AD_GH_CAP = 40;
+        const FREE_AD_GH_CAP = 40; // +40 GH/s free via ads on top of 10 GH/s base = 50 GH/s max free
         const MONTHLY_FREE_CAP_USD = 2.00;
+        const HOURLY_TAP_POINTS_CAP = 5.00; // Max 5.00 pts ($0.0005) per hour from manual tapping
 
         // Security & Release Switches (Keep Private Beta & Telegram-Only Gate ON during security setup)
         const PRIVATE_BETA_ENABLED = true;
@@ -1287,8 +1421,11 @@
             turboEndsAt: 0,
             turboCooldownUntil: 0,
             freeMonthlyEarnedUsd: 0.043,
+            hourlyTapWindowStart: Date.now(),
+            hourlyTapPointsEarned: 0,
             rigsOwned: { rig_1: 0, rig_2: 0, rig_3: 0 },
             adsWatchedToday: 0,
+            adMilestoneClaimedToday: false,
             checkinDay: 1,
             checkinClaimedToday: false,
             selectedNetwork: 'TON',
@@ -1317,8 +1454,25 @@
         let recentTapTimestamps = [];
 
         /**
-         * INTERACTIVE TAP MINI-GAME WITH ANTI-AUTOCLICKER PROTECTION
+         * INTERACTIVE TAP MINI-GAME WITH ANTI-AUTOCLICKER & HOURLY ENERGY CAP
          */
+        function refreshHourlyTapQuota() {
+            const now = Date.now();
+            if (!state.hourlyTapWindowStart || (now - state.hourlyTapWindowStart) >= 3600000) {
+                state.hourlyTapWindowStart = now;
+                state.hourlyTapPointsEarned = 0;
+            }
+        }
+
+        function updateTapQuotaHUD() {
+            refreshHourlyTapQuota();
+            const remaining = Math.max(0, HOURLY_TAP_POINTS_CAP - (state.hourlyTapPointsEarned || 0));
+            const quotaEl = document.getElementById('game-tap-quota');
+            if (quotaEl) {
+                quotaEl.textContent = `${remaining.toFixed(2)}/${HOURLY_TAP_POINTS_CAP.toFixed(0)}`;
+            }
+        }
+
         function handleReactorTap(e) {
             const now = Date.now();
 
@@ -1330,32 +1484,46 @@
             }
             recentTapTimestamps.push(now);
 
-            if (now - lastTapTime < 900) {
-                tapCombo = Math.min(10, tapCombo + 1);
+            // Enforce Hourly Tap Points Cap
+            refreshHourlyTapQuota();
+            const remainingHourly = Math.max(0, HOURLY_TAP_POINTS_CAP - (state.hourlyTapPointsEarned || 0));
+            if (remainingHourly <= 0.0001) {
+                showToast(t('toast_tap_cap_reached'), 'warning');
+                return;
+            }
+
+            if (now - lastTapTime < 850) {
+                tapCombo = Math.min(5, tapCombo + 1);
             } else {
                 tapCombo = 1;
             }
             lastTapTime = now;
 
-            const gainedPts = Number((0.02 * tapCombo).toFixed(4));
+            const rawGain = 0.002 * tapCombo;
+            const gainedPts = Number(Math.min(remainingHourly, rawGain).toFixed(4));
             const vaultCap = getVaultCapacity();
             state.unclaimedPoints = Math.min(vaultCap, state.unclaimedPoints + gainedPts);
+            state.hourlyTapPointsEarned = Number(((state.hourlyTapPointsEarned || 0) + gainedPts).toFixed(4));
 
-            tapSurge = Math.min(100, tapSurge + 8);
+            tapSurge = Math.min(100, tapSurge + 5);
             if (tapSurge >= 100) {
                 tapSurge = 0;
-                state.unclaimedPoints = Math.min(vaultCap, state.unclaimedPoints + 0.25);
-                showToast(t('toast_surge_full'), 'success');
+                const surgeBonus = Number(Math.min(Math.max(0, HOURLY_TAP_POINTS_CAP - state.hourlyTapPointsEarned), 0.05).toFixed(4));
+                if (surgeBonus > 0) {
+                    state.unclaimedPoints = Math.min(vaultCap, state.unclaimedPoints + surgeBonus);
+                    state.hourlyTapPointsEarned = Number((state.hourlyTapPointsEarned + surgeBonus).toFixed(4));
+                    showToast(t('toast_surge_full'), 'success');
+                }
             }
 
             document.getElementById('game-combo-badge').textContent = `x${tapCombo}`;
             document.getElementById('game-surge-bar').style.width = `${tapSurge}%`;
-            document.getElementById('game-surge-label').textContent = `${tapSurge}%`;
+            updateTapQuotaHUD();
 
             // Floating tap feedback
             const zone = document.getElementById('reactor-tap-zone');
             const pop = document.createElement('span');
-            pop.textContent = `+${gainedPts.toFixed(2)}`;
+            pop.textContent = `+${gainedPts.toFixed(3)}`;
             pop.className = 'absolute text-xs font-black text-amber-300 pointer-events-none animate-bounce';
             const rect = zone.getBoundingClientRect();
             const x = e && e.clientX ? e.clientX - rect.left : rect.width / 2;
@@ -1374,10 +1542,8 @@
                 tapSurge = Math.max(0, tapSurge - 5);
                 const comboEl = document.getElementById('game-combo-badge');
                 const surgeBarEl = document.getElementById('game-surge-bar');
-                const surgeLblEl = document.getElementById('game-surge-label');
                 if (comboEl) comboEl.textContent = `x${tapCombo}`;
                 if (surgeBarEl) surgeBarEl.style.width = `${tapSurge}%`;
-                if (surgeLblEl) surgeLblEl.textContent = `${tapSurge}%`;
             }
         }, 300);
 
@@ -1420,6 +1586,7 @@
 
             if (state.lastActiveDate !== today) {
                 state.adsWatchedToday = 0;
+                state.adMilestoneClaimedToday = false;
                 if (state.checkinClaimedToday) {
                     state.checkinDay = state.checkinDay >= 7 ? 1 : state.checkinDay + 1;
                     state.checkinClaimedToday = false;
@@ -1731,9 +1898,41 @@
             openAdModal('turbo');
         }
 
-        /**
-         * POWER SHOP & VIP ROI PACKAGES
-         */
+        function refillTapEnergyWithAd() {
+            if (state.adsWatchedToday >= MAX_DAILY_ADS) {
+                showToast(t('toast_ad_limit'), 'warning');
+                return;
+            }
+            openAdModal('refillEnergy');
+        }
+
+        function claimAdMilestoneBonus() {
+            if (state.adMilestoneClaimedToday) return;
+            if (state.adsWatchedToday < 3) {
+                const rem = 3 - state.adsWatchedToday;
+                showToast(t('toast_milestone_need', { rem }), 'warning');
+                return;
+            }
+            if (!creditPendingPoints(60)) return;
+            state.adMilestoneClaimedToday = true;
+            triggerHaptic('heavy');
+            showToast(t('toast_milestone_done'), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function claimDailyCheckinWith2xAd() {
+            if (state.checkinClaimedToday) {
+                showToast(t('toast_daily_claimed'), 'warning');
+                return;
+            }
+            if (state.adsWatchedToday >= MAX_DAILY_ADS) {
+                showToast(t('toast_ad_limit'), 'warning');
+                return;
+            }
+            openAdModal('daily2x');
+        }
+
         function watchAdForPermanentHashrate() {
             if (state.freeAdGhEarned >= FREE_AD_GH_CAP) {
                 showToast(t('toast_free_gh_capped'), 'warning');
@@ -1812,7 +2011,7 @@
             if (AD_NETWORK_CONFIG.enabled && typeof window.showAdNetworkReward === 'function') {
                 window.showAdNetworkReward(AD_NETWORK_CONFIG.blockId)
                     .then(() => {
-                        completeCurrentAdAction();
+                        executeAdReward(actionType);
                     })
                     .catch(() => {
                         showToast(t('toast_ad_limit'), 'warning');
@@ -1820,30 +2019,57 @@
                 return;
             }
 
+            executeAdReward(actionType);
+        }
+
+        function executeAdReward(actionType) {
             const modal = document.getElementById('ad-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
 
-            if (pendingAdAction === 'claim2x') {
+            if (actionType === 'claim2x') {
                 claimMinedRewards(2);
                 return;
-            } else if (pendingAdAction === 'turbo') {
+            } else if (actionType === 'turbo') {
                 state.turboEndsAt = Date.now() + (15 * 60 * 1000);
                 state.turboCooldownUntil = state.turboEndsAt + (45 * 60 * 1000);
                 showToast(t('toast_turbo_ok'), 'success');
-            } else if (pendingAdAction === 'permGh1') {
+            } else if (actionType === 'refillEnergy') {
+                state.hourlyTapPointsEarned = 0;
+                state.hourlyTapWindowStart = Date.now();
+                state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
+                updateTapQuotaHUD();
+                showToast(t('toast_energy_refilled'), 'success');
+            } else if (actionType === 'permGh1') {
                 if (state.freeAdGhEarned < FREE_AD_GH_CAP) {
                     state.freeAdGhEarned += 1;
                     state.baseHashrate += 1;
+                    state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
                     showToast(t('toast_ad_perm_ok'), 'success');
                 }
-            } else if (pendingAdAction === 'revShare') {
+            } else if (actionType === 'revShare') {
                 if (creditPendingPoints(15)) {
-                    state.adsWatchedToday += 1;
+                    state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
                     state.tempAdGh = Math.min(20, getActiveTempAdGh() + 2);
                     state.tempAdGhEndsAt = Date.now() + (2 * 60 * 60 * 1000);
                     showToast(t('toast_ad_rev_ok'), 'success');
                 }
+            } else if (actionType === 'mysteryChest') {
+                const winPts = Math.floor(10 + Math.random() * 36); // 10 to 45 pts
+                if (creditPendingPoints(winPts)) {
+                    state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
+                    showToast(t('toast_chest_won', { pts: winPts }), 'success');
+                }
+            } else if (actionType === 'instant1h') {
+                const hourlyYield = Number((getTotalBaseHashrate() * POINTS_PER_GH_PER_HOUR).toFixed(3));
+                const vaultCap = getVaultCapacity();
+                state.unclaimedPoints = Math.min(vaultCap, state.unclaimedPoints + hourlyYield);
+                state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
+                showToast(t('toast_instant_1h_ok', { pts: hourlyYield }), 'success');
+            } else if (actionType === 'daily2x') {
+                state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
+                claimDailyCheckin(2);
+                return;
             }
             triggerHaptic('heavy');
             saveState();
@@ -1853,12 +2079,12 @@
         /**
          * DAILY CHECK-IN & MISSIONS
          */
-        function claimDailyCheckin() {
+        function claimDailyCheckin(mult = 1) {
             if (state.checkinClaimedToday) {
                 showToast(t('toast_daily_claimed'), 'warning');
                 return;
             }
-            const pts = state.checkinDay * 15;
+            const pts = state.checkinDay * 15 * mult;
             if (!creditPendingPoints(pts)) return;
             state.checkinClaimedToday = true;
             triggerHaptic('heavy');
@@ -1978,6 +2204,14 @@
             selectNetwork('TON');
             showToast(t('toast_ton_connected'), 'success');
             saveState();
+            updateUI();
+        }
+
+        function handleHeaderWalletClick() {
+            if (!state.walletAddress) {
+                connectMockTonWallet();
+            }
+            switchTab('wallet');
         }
 
         function fillMaxWithdraw() {
@@ -2049,9 +2283,27 @@
             document.getElementById('miner-rank-title').textContent = `Quantum Rig • Level ${level}`;
             document.getElementById('level-progress-bar').style.width = `${Math.max(10, levelPct)}%`;
 
-            document.getElementById('header-hashrate').textContent = `${effGh.toLocaleString()} GH/s`;
-            document.getElementById('header-coin-balance').textContent = Math.floor(state.verifiedPoints).toLocaleString();
+            document.getElementById('header-hashrate').textContent = `${effGh.toLocaleString('en-US')} GH/s`;
+            document.getElementById('header-coin-balance').textContent = Math.floor(state.verifiedPoints).toLocaleString('en-US');
             document.getElementById('header-usd-balance').textContent = `$${availUsd.toFixed(3)}`;
+
+            // Update Header Quick Connect Wallet Button
+            const hdrWalletLabel = document.getElementById('header-wallet-label');
+            const hdrWalletBtn = document.getElementById('header-connect-wallet-btn');
+            if (hdrWalletLabel && hdrWalletBtn) {
+                if (state.walletAddress) {
+                    hdrWalletLabel.textContent = `${state.walletAddress.slice(0, 4)}..${state.walletAddress.slice(-3)}`;
+                    hdrWalletBtn.className = 'h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-extrabold text-[11px] flex items-center gap-1 shrink-0 active:scale-95 transition';
+                } else {
+                    hdrWalletLabel.textContent = t('header_connect_wallet');
+                    hdrWalletBtn.className = 'h-9 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-400 font-extrabold text-[11px] flex items-center gap-1 shrink-0 active:scale-95 transition';
+                }
+            }
+
+            const homeAdBadge = document.getElementById('home-ad-slots-badge');
+            if (homeAdBadge) {
+                homeAdBadge.textContent = `${state.adsWatchedToday}/${MAX_DAILY_ADS}`;
+            }
 
             const ptsPerSec = effGh * POINTS_PER_GH_PER_SEC;
             const ptsPerHour = effGh * POINTS_PER_GH_PER_HOUR;
@@ -2061,6 +2313,7 @@
             document.getElementById('stat-yield-hour').textContent = `+${ptsPerHour.toFixed(2)} pts`;
             document.getElementById('stat-yield-day').textContent = `$${usdDay.toFixed(4)}`;
             updateTurboStatus();
+            updateTapQuotaHUD();
 
             // Render Shop
             document.getElementById('free-ad-gh-progress').textContent = `${state.freeAdGhEarned} / ${FREE_AD_GH_CAP} GH/s`;
@@ -2082,7 +2335,7 @@
                             </div>
                         </div>
                         <button onclick="buyCloudRig('${rig.id}')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs shadow-lg active:scale-95 transition shrink-0">
-                            ${cost.toLocaleString()} pts
+                            ${cost.toLocaleString('en-US')} pts
                         </button>
                     </div>
                 `;
@@ -2101,7 +2354,7 @@
                                 <span class="font-black text-xs text-white">${t(pack.nameKey)}</span>
                                 <span class="text-[9px] font-black bg-emerald-400 text-slate-950 px-1.5 py-0.5 rounded-full">${t('roi_label', { pct: pack.monthlyYieldPct })}</span>
                             </div>
-                            <div class="text-sm font-black text-cyan-400 mt-0.5">+${pack.ghGain.toLocaleString()} GH/s</div>
+                            <div class="text-sm font-black text-cyan-400 mt-0.5">+${pack.ghGain.toLocaleString('en-US')} GH/s</div>
                             <div class="text-[10px] text-slate-400">~$${dailyUsd}/day • ~$${pack.monthlyYieldUsd.toFixed(2)}/mo (Cap $${pack.totalCapUsd.toFixed(2)})</div>
                         </div>
                     </div>
@@ -2113,6 +2366,22 @@
 
             // Tasks & Daily Check-in
             document.getElementById('ads-watched-today').textContent = state.adsWatchedToday;
+            const milestoneEl = document.getElementById('ad-milestone-progress');
+            const milestoneBtn = document.getElementById('btn-claim-ad-milestone');
+            if (milestoneEl) {
+                milestoneEl.textContent = `${Math.min(3, state.adsWatchedToday)}/3`;
+            }
+            if (milestoneBtn) {
+                if (state.adMilestoneClaimedToday) {
+                    milestoneBtn.disabled = true;
+                    milestoneBtn.className = 'px-3.5 py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs shrink-0';
+                    milestoneBtn.textContent = '✓';
+                } else {
+                    milestoneBtn.disabled = false;
+                    milestoneBtn.className = 'px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shrink-0 active:scale-95 transition';
+                    milestoneBtn.textContent = t('btn_claim_milestone');
+                }
+            }
             const activeTempGh = getActiveTempAdGh();
             const tempAdEl = document.getElementById('temp-ad-gh-status');
             if (activeTempGh > 0) {
@@ -2139,23 +2408,32 @@
             }
 
             const dailyBtn = document.getElementById('btn-claim-daily');
+            const daily2xBtn = document.getElementById('btn-claim-daily-2x');
             const dailyBadge = document.getElementById('checkin-status-badge');
             if (state.checkinClaimedToday) {
                 dailyBtn.disabled = true;
                 dailyBtn.className = 'w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed';
                 dailyBtn.textContent = t('btn_claimed_daily');
+                if (daily2xBtn) {
+                    daily2xBtn.disabled = true;
+                    daily2xBtn.className = 'w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed';
+                }
                 dailyBadge.textContent = t('daily_done');
             } else {
                 dailyBtn.disabled = false;
                 dailyBtn.className = 'w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95';
-                dailyBtn.textContent = t('btn_claim_daily', { day: state.checkinDay, pts: (state.checkinDay * 15).toLocaleString() });
+                dailyBtn.textContent = t('btn_claim_daily', { day: state.checkinDay, pts: (state.checkinDay * 15).toLocaleString('en-US') });
+                if (daily2xBtn) {
+                    daily2xBtn.disabled = false;
+                    daily2xBtn.className = 'w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs transition active:scale-95';
+                }
                 dailyBadge.textContent = t('daily_ready');
             }
 
             document.getElementById('tasks-list-container').innerHTML = state.tasks.map(task => {
                 let btn = `<button onclick="handleTaskAction('${task.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 shrink-0">${t('btn_task_start')}</button>`;
                 if (task.status === 'completed') btn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold shrink-0">${t('btn_task_done')}</span>`;
-                else if (task.status === 'verifying') btn = `<button onclick="handleTaskAction('${task.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black animate-pulse shrink-0">${t('btn_task_verify')}</button>`;
+                else if (task.status === 'verifying') btn = `<button onclick="handleTaskAction('${task.id}')" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black animate-pulse shrink-0">${t('btn_task_verify')}</button>`;
                 return `
                     <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
@@ -2164,7 +2442,7 @@
                             </div>
                             <div>
                                 <div class="text-xs font-bold text-white">${t(task.titleKey)}</div>
-                                <div class="text-[11px] font-extrabold text-amber-400 mt-0.5">+${task.reward.toLocaleString()} pts</div>
+                                <div class="text-[11px] font-extrabold text-amber-400 mt-0.5">+${task.reward.toLocaleString('en-US')} pts</div>
                             </div>
                         </div>
                         ${btn}
@@ -2200,10 +2478,10 @@
 
             // Wallet
             document.getElementById('wallet-usd-display').textContent = `$${availUsd.toFixed(3)}`;
-            document.getElementById('wallet-coin-display').textContent = Math.floor(state.verifiedPoints).toLocaleString();
+            document.getElementById('wallet-coin-display').textContent = Math.floor(state.verifiedPoints).toLocaleString('en-US');
             document.getElementById('wallet-ton-display').textContent = `${(availUsd / TON_PRICE_USD).toFixed(4)} TON`;
             document.getElementById('wallet-pending-usd').textContent = `$${pendingUsd.toFixed(3)}`;
-            document.getElementById('wallet-pending-pts-sub').textContent = `${Math.floor(state.pendingPoints14d).toLocaleString()} pts ($${pendingUsd.toFixed(4)}) • Ad network Net-15 protection`;
+            document.getElementById('wallet-pending-pts-sub').textContent = `${Math.floor(state.pendingPoints14d).toLocaleString('en-US')} pts ($${pendingUsd.toFixed(4)}) • Ad network Net-15 protection`;
 
             const freeCapBox = document.getElementById('free-cap-container');
             const vipCapBox = document.getElementById('vip-cap-container');
