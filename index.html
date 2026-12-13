@@ -263,7 +263,7 @@
                                 <span data-i18n="boost_label">Turbo:</span>
                                 <span id="boost-state-text" class="text-slate-400 font-extrabold">Off</span>
                             </div>
-                            <div class="text-[9px] text-slate-400 truncate" id="boost-sub-text" data-i18n="boost_hint">1.5x for 15m</div>
+                            <div class="text-[9px] text-slate-400 truncate" id="boost-sub-text" data-i18n="boost_hint">1.5x Speed (15m)</div>
                         </div>
                     </div>
                     <button onclick="activateTurboBoostAd()" id="btn-turbo-boost" class="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-[10px] active:scale-95 transition" data-i18n="btn_turbo_ad">
@@ -893,9 +893,6 @@
     <!-- 10-LANGUAGE I18N & CLOUD MINER ENGINE      -->
     <!-- ========================================== -->
     <script>
-        /**
-         * 10-LANGUAGE DICTIONARY (ALL DIGITS STANDARDIZED TO 0-9 ACROSS ALL LANGUAGES)
-         */
         const EN_BASE = {
             dir: 'ltr', code: 'EN', defaultUser: 'Miner',
             header_connect_wallet: 'Connect',
@@ -1326,29 +1323,23 @@
             }
         };
 
-        /**
-         * ECONOMIC & SYSTEM CONSTANTS (AUDITED & BALANCED)
-         * 10,000 Points = $1.00 USD -> 1 Point = $0.0001
-         * 1 GH/s = 0.15 pts/hour = 3.60 pts/day ($0.00036/day)
-         */
         const STORAGE_KEY = 'dollar_cloud_miner_prod_v9';
         const DEVICE_LOCK_KEY = 'dcm_hardware_fingerprint_v1';
-        const POINT_TO_USD_RATE = 0.0001; // 10,000 Points = $1.00 USD
+        const POINT_TO_USD_RATE = 0.0001;
         const TON_PRICE_USD = 5.50;
         const MIN_WITHDRAW_USD = 5.00;
         const MAX_DAILY_ADS = 25;
         const POINTS_PER_GH_PER_HOUR = 0.15;
         const POINTS_PER_GH_PER_SEC = POINTS_PER_GH_PER_HOUR / 3600;
         const VAULT_HOURS = 6;
-        const FREE_AD_GH_CAP = 40; // +40 GH/s free via ads on top of 10 GH/s base = 50 GH/s max free
+        const FREE_AD_GH_CAP = 40;
         const MONTHLY_FREE_CAP_USD = 2.00;
-        const HOURLY_TAP_POINTS_CAP = 5.00; // Max 5.00 pts ($0.0005) per hour from manual tapping
+        const HOURLY_TAP_POINTS_CAP = 5.00;
 
-        // Security & Release Switches (Keep Private Beta & Telegram-Only Gate ON during security setup)
         const PRIVATE_BETA_ENABLED = true;
         const REQUIRE_TELEGRAM_CLIENT = true;
         const ALLOWED_ADMIN_IDS = ['7705960365'];
-        const PUBLIC_LAUNCH_MODE = false; // Set true when opening to all users
+        const PUBLIC_LAUNCH_MODE = false;
 
         const AD_NETWORK_CONFIG = {
             enabled: false,
@@ -1375,9 +1366,6 @@
             return new Date().toISOString().slice(0, 7);
         }
 
-        /**
-         * DEVICE FINGERPRINT GENERATOR (ANTI MULTI-ACCOUNT LAYER)
-         */
         function generateDeviceFingerprint() {
             try {
                 const raw = [
@@ -1453,9 +1441,6 @@
         let lastTapTime = 0;
         let recentTapTimestamps = [];
 
-        /**
-         * INTERACTIVE TAP MINI-GAME WITH ANTI-AUTOCLICKER & HOURLY ENERGY CAP
-         */
         function refreshHourlyTapQuota() {
             const now = Date.now();
             if (!state.hourlyTapWindowStart || (now - state.hourlyTapWindowStart) >= 3600000) {
@@ -1476,7 +1461,6 @@
         function handleReactorTap(e) {
             const now = Date.now();
 
-            // Anti-autoclicker: Ignore programmatic/untrusted events & enforce human speed limit (max 9 taps/sec)
             if (e && e.isTrusted === false) return;
             recentTapTimestamps = recentTapTimestamps.filter(ts => now - ts < 1000);
             if (recentTapTimestamps.length >= 9) {
@@ -1484,7 +1468,6 @@
             }
             recentTapTimestamps.push(now);
 
-            // Enforce Hourly Tap Points Cap
             refreshHourlyTapQuota();
             const remainingHourly = Math.max(0, HOURLY_TAP_POINTS_CAP - (state.hourlyTapPointsEarned || 0));
             if (remainingHourly <= 0.0001) {
@@ -1520,7 +1503,6 @@
             document.getElementById('game-surge-bar').style.width = `${tapSurge}%`;
             updateTapQuotaHUD();
 
-            // Floating tap feedback
             const zone = document.getElementById('reactor-tap-zone');
             const pop = document.createElement('span');
             pop.textContent = `+${gainedPts.toFixed(3)}`;
@@ -1572,9 +1554,6 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
-        /**
-         * DAILY & MONTHLY RESET + OFFLINE MINING CALCULATOR
-         */
         function processDailyAndOfflineProgress() {
             const today = getTodayStr();
             const currentMonth = getCurrentMonthStr();
@@ -1669,9 +1648,6 @@
             return true;
         }
 
-        /**
-         * 10-LANGUAGE SWITCHER (AUTO LTR / RTL)
-         */
         function toggleLangMenu() {
             document.getElementById('lang-dropdown').classList.toggle('hidden');
         }
@@ -1710,9 +1686,6 @@
             updateUI();
         }
 
-        /**
-         * TELEGRAM WEBAPP INIT (TELEGRAM-ONLY GATE, DEVICE LOCK & REFERRAL GUARD)
-         */
         function initTelegramWebApp() {
             try {
                 const tg = window.Telegram && window.Telegram.WebApp;
@@ -1725,7 +1698,6 @@
                 const hasValidInitData = Boolean(tg && tg.initData && tg.initData.length > 10 && tgUser && tgUser.id);
                 const viewerId = tgUser && tgUser.id ? String(tgUser.id) : '';
 
-                // Layer 1: Telegram-Only Gate (blocks direct browser access & incognito multi-accounting)
                 if (REQUIRE_TELEGRAM_CLIENT && !hasValidInitData) {
                     document.getElementById('lock-screen-title').textContent = 'Telegram Mini App Only';
                     document.getElementById('lock-screen-desc').textContent = 'For security and anti-fraud protection, please launch this miner directly inside the official Telegram app.';
@@ -1735,7 +1707,6 @@
                     return;
                 }
 
-                // Private Beta Whitelist Lock
                 if (PRIVATE_BETA_ENABLED && !ALLOWED_ADMIN_IDS.includes(viewerId)) {
                     document.getElementById('locked-viewer-id').textContent = viewerId || 'Unknown';
                     document.getElementById('private-beta-lock').classList.remove('hidden');
@@ -1755,7 +1726,6 @@
                     }
                 }
 
-                // Layer 2: Device Multi-Account & Self-Referral Guard
                 const currentDeviceFp = generateDeviceFingerprint();
                 state.deviceFingerprint = currentDeviceFp;
                 let deviceRegistry = {};
@@ -1773,7 +1743,6 @@
                 const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
                 if (startParam && startParam.startsWith('ref_') && !state.referredBy) {
                     const refId = startParam.replace('ref_', '');
-                    // Block self-referral and block referral bonus if another Telegram account already registered on this device
                     if (refId && refId !== state.user.id && !isNewAccountOnSameDevice) {
                         state.referredBy = refId;
                         state.verifiedPoints += 50;
@@ -1796,7 +1765,6 @@
             } catch (err) {}
         }
 
-        // Live 250ms mining & 6h vault capacity ticker
         setInterval(() => {
             const effGh = getEffectiveHashrate();
             const ptsPerSec = effGh * POINTS_PER_GH_PER_SEC;
@@ -1968,7 +1936,7 @@
             if (!pack) return;
             selectedVipPack = pack;
             document.getElementById('checkout-pack-name').textContent = t(pack.nameKey);
-            document.getElementById('checkout-pack-gh').textContent = `+${pack.ghGain.toLocaleString()} GH/s`;
+            document.getElementById('checkout-pack-gh').textContent = `+${pack.ghGain.toLocaleString('en-US')} GH/s`;
             document.getElementById('checkout-pack-roi').textContent = `${t('roi_label', { pct: pack.monthlyYieldPct })} (~$${pack.monthlyYieldUsd.toFixed(2)}/mo • $${pack.totalCapUsd.toFixed(2)} Cap)`;
             document.getElementById('checkout-pack-price').textContent = `$${pack.usdPrice.toFixed(2)} / ${pack.tonPrice} TON`;
             const m = document.getElementById('checkout-modal');
@@ -1988,14 +1956,11 @@
             state.vipTotalCapUsd += selectedVipPack.totalCapUsd;
             closeCheckoutModal();
             triggerHaptic('heavy');
-            showToast(t('toast_vip_bought', { gh: selectedVipPack.ghGain.toLocaleString(), pct: selectedVipPack.monthlyYieldPct }), 'success');
+            showToast(t('toast_vip_bought', { gh: selectedVipPack.ghGain.toLocaleString('en-US'), pct: selectedVipPack.monthlyYieldPct }), 'success');
             saveState();
             updateUI();
         }
 
-        /**
-         * REWARDED VIDEO AD MODAL (5 SECONDS)
-         */
         function startRevenueShareAd() {
             if (state.adsWatchedToday >= MAX_DAILY_ADS) {
                 showToast(t('toast_ad_limit'), 'warning');
@@ -2007,7 +1972,6 @@
         function openAdModal(actionType) {
             pendingAdAction = actionType;
 
-            // Hook for real Telegram Mini App ad networks (e.g., Adsgram / RichAds)
             if (AD_NETWORK_CONFIG.enabled && typeof window.showAdNetworkReward === 'function') {
                 window.showAdNetworkReward(AD_NETWORK_CONFIG.blockId)
                     .then(() => {
@@ -2019,6 +1983,49 @@
                 return;
             }
 
+            const modal = document.getElementById('ad-modal');
+            const bar = document.getElementById('ad-progress-bar');
+            const cdText = document.getElementById('ad-countdown-text');
+            const btn = document.getElementById('btn-claim-ad-reward');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            let sec = 5;
+            bar.style.width = '0%';
+            btn.disabled = true;
+            btn.className = 'w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-black text-xs transition';
+            btn.textContent = t('ad_wait_btn', { sec });
+            cdText.textContent = t('ad_countdown', { sec });
+
+            clearInterval(adTimerInterval);
+            adTimerInterval = setInterval(() => {
+                sec -= 1;
+                bar.style.width = `${((5 - sec) / 5) * 100}%`;
+                if (sec > 0) {
+                    cdText.textContent = t('ad_countdown', { sec });
+                    btn.textContent = t('ad_wait_btn', { sec });
+                } else {
+                    clearInterval(adTimerInterval);
+                    cdText.textContent = t('ad_finished');
+                    btn.disabled = false;
+                    btn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer active:scale-95 transition';
+                    if (pendingAdAction === 'claim2x') btn.textContent = t('ad_claim_claim2x');
+                    else if (pendingAdAction === 'turbo') btn.textContent = t('ad_claim_turbo');
+                    else if (pendingAdAction === 'permGh1') btn.textContent = t('ad_claim_perm_gh');
+                    else if (pendingAdAction === 'refillEnergy') btn.textContent = t('btn_refill_energy_ad');
+                    else if (pendingAdAction === 'mysteryChest') btn.textContent = t('btn_open_chest_ad');
+                    else if (pendingAdAction === 'instant1h') btn.textContent = t('btn_instant_1h_ad');
+                    else if (pendingAdAction === 'daily2x') btn.textContent = t('btn_daily_2x_ad');
+                    else btn.textContent = t('ad_claim_rev_share');
+                    triggerHaptic('medium');
+                }
+            }, 1000);
+        }
+
+        function completeCurrentAdAction() {
+            const actionType = pendingAdAction;
+            pendingAdAction = null;
             executeAdReward(actionType);
         }
 
@@ -2055,7 +2062,7 @@
                     showToast(t('toast_ad_rev_ok'), 'success');
                 }
             } else if (actionType === 'mysteryChest') {
-                const winPts = Math.floor(10 + Math.random() * 36); // 10 to 45 pts
+                const winPts = Math.floor(10 + Math.random() * 36);
                 if (creditPendingPoints(winPts)) {
                     state.adsWatchedToday = Math.min(MAX_DAILY_ADS, state.adsWatchedToday + 1);
                     showToast(t('toast_chest_won', { pts: winPts }), 'success');
@@ -2076,9 +2083,6 @@
             updateUI();
         }
 
-        /**
-         * DAILY CHECK-IN & MISSIONS
-         */
         function claimDailyCheckin(mult = 1) {
             if (state.checkinClaimedToday) {
                 showToast(t('toast_daily_claimed'), 'warning');
@@ -2117,9 +2121,6 @@
             updateUI();
         }
 
-        /**
-         * REFERRALS
-         */
         function getReferralLink() {
             return `https://t.me/DollarCloudMiner_bot/app?startapp=ref_${state.user.id}`;
         }
@@ -2155,9 +2156,6 @@
             updateUI();
         }
 
-        /**
-         * WALLET & WITHDRAWALS (WITH REGEX VALIDATION FOR TON & TRC20)
-         */
         function getAvailableUsdBalance() {
             return state.verifiedPoints * POINT_TO_USD_RATE;
         }
@@ -2254,9 +2252,6 @@
             updateUI();
         }
 
-        /**
-         * NAVIGATION & UI RENDERING
-         */
         function switchTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -2287,7 +2282,6 @@
             document.getElementById('header-coin-balance').textContent = Math.floor(state.verifiedPoints).toLocaleString('en-US');
             document.getElementById('header-usd-balance').textContent = `$${availUsd.toFixed(3)}`;
 
-            // Update Header Quick Connect Wallet Button
             const hdrWalletLabel = document.getElementById('header-wallet-label');
             const hdrWalletBtn = document.getElementById('header-connect-wallet-btn');
             if (hdrWalletLabel && hdrWalletBtn) {
@@ -2315,7 +2309,6 @@
             updateTurboStatus();
             updateTapQuotaHUD();
 
-            // Render Shop
             document.getElementById('free-ad-gh-progress').textContent = `${state.freeAdGhEarned} / ${FREE_AD_GH_CAP} GH/s`;
             document.getElementById('rigs-shop-container').innerHTML = RIG_CATALOG.map(rig => {
                 const owned = state.rigsOwned[rig.id] || 0;
@@ -2364,7 +2357,6 @@
                 </div>
             `}).join('');
 
-            // Tasks & Daily Check-in
             document.getElementById('ads-watched-today').textContent = state.adsWatchedToday;
             const milestoneEl = document.getElementById('ad-milestone-progress');
             const milestoneBtn = document.getElementById('btn-claim-ad-milestone');
@@ -2450,12 +2442,10 @@
                 `;
             }).join('');
 
-            // Referrals
             document.getElementById('ref-link-input').value = getReferralLink();
             document.getElementById('ref-count').textContent = state.referrals.length;
             document.getElementById('ref-total-gh').textContent = state.referrals.reduce((a, b) => a + b.bonusGh, 0);
 
-            // Toggle developer test controls based on PUBLIC_LAUNCH_MODE
             const testRefBtn = document.getElementById('btn-test-ref');
             const clearPendingBtn = document.getElementById('btn-clear-pending-demo');
             if (testRefBtn) testRefBtn.classList.toggle('hidden', PUBLIC_LAUNCH_MODE);
@@ -2476,7 +2466,6 @@
                     </div>
                 `).join('');
 
-            // Wallet
             document.getElementById('wallet-usd-display').textContent = `$${availUsd.toFixed(3)}`;
             document.getElementById('wallet-coin-display').textContent = Math.floor(state.verifiedPoints).toLocaleString('en-US');
             document.getElementById('wallet-ton-display').textContent = `${(availUsd / TON_PRICE_USD).toFixed(4)} TON`;
