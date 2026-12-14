@@ -784,8 +784,8 @@
                 <div id="withdrawal-history-container" class="space-y-2"></div>
             </div>
 
-            <!-- Demo Reset Footer -->
-            <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
+            <!-- Demo Reset Footer (Hidden in Public Launch Mode) -->
+            <div id="demo-reset-footer" class="hidden pt-4 border-t border-slate-800/80 items-center justify-between text-xs text-slate-500">
                 <span data-i18n="demo_footer">10-Language Production-Rate Cloud Miner</span>
                 <button onclick="resetDemoData()" class="text-rose-400 hover:text-rose-300 underline font-medium" data-i18n="btn_reset_demo">
                     Reset Demo Data
@@ -2460,8 +2460,13 @@
 
             const testRefBtn = document.getElementById('btn-test-ref');
             const clearPendingBtn = document.getElementById('btn-clear-pending-demo');
+            const demoResetFooter = document.getElementById('demo-reset-footer');
             if (testRefBtn) testRefBtn.classList.toggle('hidden', PUBLIC_LAUNCH_MODE);
             if (clearPendingBtn) clearPendingBtn.classList.toggle('hidden', PUBLIC_LAUNCH_MODE);
+            if (demoResetFooter) {
+                demoResetFooter.classList.toggle('hidden', PUBLIC_LAUNCH_MODE);
+                demoResetFooter.classList.toggle('flex', !PUBLIC_LAUNCH_MODE);
+            }
 
             document.getElementById('referrals-list-container').innerHTML = state.referrals.length === 0
                 ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">${t('ref_empty')}</div>`
