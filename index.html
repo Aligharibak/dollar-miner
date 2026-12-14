@@ -419,7 +419,7 @@
                         </span>
                         <h2 class="text-sm font-black text-white" data-i18n="shop_sec_a_title">Watch Ad → +1 GH/s Permanent Power</h2>
                         <p class="text-[11px] text-slate-300 mt-1" data-i18n="shop_sec_a_desc">
-                            Boost your permanent cloud mining speed (+1 GH/s, up to 50 GH/s free cap) and 6h vault capacity by watching sponsored ads!
+                            Boost your permanent cloud mining speed (+1 GH/s, up to 40 GH/s free cap) and 6h vault capacity by watching sponsored ads!
                         </p>
                     </div>
                     <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
@@ -746,7 +746,7 @@
                         <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
                         <span data-i18n="wallet_payout_title">Request Withdrawal</span>
                     </h3>
-                    <button onclick="connectMockTonWallet()" id="btn-connect-ton" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold hover:bg-cyan-500/30 transition" data-i18n="btn_connect_ton">
+                    <button onclick="connectTonWallet()" id="btn-connect-ton" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold hover:bg-cyan-500/30 transition" data-i18n="btn_connect_ton">
                         Connect TON Wallet
                     </button>
                 </div>
@@ -899,6 +899,41 @@
     <!-- 10-LANGUAGE I18N & CLOUD MINER ENGINE      -->
     <!-- ========================================== -->
     <script>
+        function getTodayStr() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function getCurrentMonthStr() {
+            return new Date().toISOString().slice(0, 7);
+        }
+
+        function generateDeviceFingerprint() {
+            const raw = [
+                navigator.userAgent || '',
+                navigator.language || '',
+                screen && screen.width ? screen.width : 0,
+                screen && screen.height ? screen.height : 0
+            ].join('|');
+            let hash = 0;
+            for (let i = 0; i < raw.length; i++) {
+                hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'fp_' + Math.abs(hash).toString(36);
+        }
+
+        const RIG_CATALOG = [
+            { id: 'rig_1', nameKey: 'rig_1_name', descKey: 'rig_1_desc', ghGain: 2, baseCost: 120, icon: 'cpu' },
+            { id: 'rig_2', nameKey: 'rig_2_name', descKey: 'rig_2_desc', ghGain: 10, baseCost: 550, icon: 'server' },
+            { id: 'rig_3', nameKey: 'rig_3_name', descKey: 'rig_3_desc', ghGain: 45, baseCost: 2200, icon: 'zap' }
+        ];
+
+        const VIP_PACKS = [
+            { id: 'pack_1', nameKey: 'pack_1_name', ghGain: 85, monthlyYieldPct: 18, monthlyYieldUsd: 0.90, totalCapUsd: 6.98, usdPrice: 4.99, tonPrice: '0.91' },
+            { id: 'pack_2', nameKey: 'pack_2_name', ghGain: 240, monthlyYieldPct: 21, monthlyYieldUsd: 3.15, totalCapUsd: 20.99, usdPrice: 14.99, tonPrice: '2.73' },
+            { id: 'pack_3', nameKey: 'pack_3_name', ghGain: 800, monthlyYieldPct: 25, monthlyYieldUsd: 12.50, totalCapUsd: 69.99, usdPrice: 49.99, tonPrice: '9.09' }
+        ];
+
         const EN_BASE = {
             dir: 'ltr', code: 'EN', defaultUser: 'Miner',
             header_connect_wallet: 'Connect',
@@ -920,7 +955,7 @@
             btn_goto_shop: 'Buy or Upgrade Hashrate Power (GH/s) →',
             shop_sec_a_badge: 'FREE AD POWER',
             shop_sec_a_title: 'Watch Ad → +1 GH/s Permanent Power',
-            shop_sec_a_desc: 'Boost your permanent cloud mining speed (+1 GH/s, up to 50 GH/s free cap) and 6h vault capacity by watching sponsored ads!',
+            shop_sec_a_desc: 'Boost your permanent cloud mining speed (+1 GH/s, up to 40 GH/s free cap) and 6h vault capacity by watching sponsored ads!',
             free_gh_cap_label: 'Free Ad Power Progress:',
             btn_ad_perm_gh: 'Watch Ad (+1 GH/s Forever)',
             shop_sec_b_title: 'Hardware Upgrades (Mined Points)',
@@ -997,7 +1032,7 @@
             toast_vip_bought: 'VIP Pack Activated! +{gh} GH/s ({pct}% Monthly Yield, 140% Cap)!',
             toast_vip_cap_done: 'VIP 140% return cap reached! VIP bonus hashrate expired.',
             toast_ad_perm_ok: '+1 GH/s permanent mining power added!',
-            toast_free_gh_capped: 'Reached 50 GH/s free ad power cap! Upgrade via rigs or VIP packs.',
+            toast_free_gh_capped: 'Reached 40 GH/s free ad power cap! Upgrade via rigs or VIP packs.',
             toast_free_monthly_capped: 'Monthly $2.00 free earnings cap reached! Upgrade VIP power to unlock unlimited earnings.',
             toast_ad_limit: 'Daily ad limit (25/25) reached.',
             toast_ad_rev_ok: '+15 pts ($0.0015) added to 14d Pending + 2 GH/s active for 2h!',
@@ -1045,7 +1080,7 @@
                 btn_goto_shop: 'خرید و ارتقای قدرت ماینر (GH/s) ←',
                 shop_sec_a_badge: 'قدرت رایگان با تبلیغ',
                 shop_sec_a_title: 'تماشای تبلیغ ← +1 GH/s قدرت دائمی',
-                shop_sec_a_desc: 'با دیدن تبلیغ، قدرت ماین ابری (+1 GH/s تا سقف 50 GH/s رایگان) و ظرفیت مخزن 6 ساعته خود را افزایش دهید!',
+                shop_sec_a_desc: 'با دیدن تبلیغ، قدرت ماین ابری (+1 GH/s تا سقف 40 GH/s رایگان) و ظرفیت مخزن 6 ساعته خود را افزایش دهید!',
                 free_gh_cap_label: 'سقف قدرت رایگان تبلیغ:',
                 btn_ad_perm_gh: 'تماشای تبلیغ (+1 GH/s دائمی)',
                 shop_sec_b_title: 'ارتقای سخت‌افزار (با امتیاز تاییدشده)',
@@ -1122,7 +1157,7 @@
                 toast_vip_bought: 'پکیج VIP فعال شد! +{gh} GH/s ({pct}% سود ماهانه، سقف 140%)!',
                 toast_vip_cap_done: 'سقف بازگشت 140% پکیج VIP تکمیل شد و قدرت آن به پایان رسید.',
                 toast_ad_perm_ok: '+1 GH/s قدرت استخراج دائمی اضافه شد!',
-                toast_free_gh_capped: 'به سقف 50 GH/s قدرت رایگان رسیدید! از طریق دستگاه‌ها یا VIP ارتقا دهید.',
+                toast_free_gh_capped: 'به سقف 40 GH/s قدرت رایگان رسیدید! از طریق دستگاه‌ها یا VIP ارتقا دهید.',
                 toast_free_monthly_capped: 'سقف درآمد رایگان ماهانه ($2.00) پر شد! با خرید VIP درآمد را نامحدود کنید.',
                 toast_ad_limit: 'سهمیه تبلیغ امروز (25/25) تمام شده است.',
                 toast_ad_rev_ok: '+15 امتیاز ($0.0015) + بوست 2 GH/s به مدت 2 ساعت فعال شد!',
@@ -1329,7 +1364,7 @@
             }
         };
 
-        const STORAGE_KEY = 'dollar_cloud_miner_prod_v9';
+        const STORAGE_KEY = 'dollar_cloud_miner_prod_v10';
         const DEVICE_LOCK_KEY = 'dcm_hardware_fingerprint_v1';
         const POINT_TO_USD_RATE = 0.0001;
         const TON_PRICE_USD = 5.50;
@@ -1364,14 +1399,6 @@
             if (!window.TON_CONNECT_UI || typeof window.TON_CONNECT_UI.TonConnectUI !== 'function') {
                 return null;
             }
-            const containerId = 'tonconnect-hidden-anchor';
-            let anchor = document.getElementById(containerId);
-            if (!anchor) {
-                anchor = document.createElement('div');
-                anchor.id = containerId;
-                anchor.style.display = 'none';
-                document.body.appendChild(anchor);
-            }
             tonConnectUIInstance = new window.TON_CONNECT_UI.TonConnectUI({
                 manifestUrl: TON_CONNECT_CONFIG.manifestUrl,
                 buttonRootId: null
@@ -1404,7 +1431,23 @@
         }
 
         window.showAdNetworkReward = function(blockId) {
-        async function connectMockTonWallet() {
+            return new Promise((resolve, reject) => {
+                if (!window.Adsgram || typeof window.Adsgram.init !== 'function') {
+                    reject(new Error('Adsgram SDK not loaded'));
+                    return;
+                }
+                try {
+                    const adController = window.Adsgram.init({ blockId: String(blockId) });
+                    adController.show()
+                        .then((result) => resolve(result))
+                        .catch((err) => reject(err));
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        };
+
+        async function connectTonWallet() {
             const addrInput = document.getElementById('wallet-address-input');
             try {
                 const ui = await ensureTonConnectUI();
@@ -1445,7 +1488,6 @@
                 return;
             }
 
-            // Fallback inside restricted/offline preview if TON Connect CDN is blocked
             const tg = window.Telegram && window.Telegram.WebApp;
             const fallbackAddr = 'UQBx7mK9pL2vR8nQ4wZ6yT1cF5hJ3sD9aG0eX8kLpM4nV2bC1';
             if (addrInput) addrInput.value = fallbackAddr;
@@ -1464,7 +1506,7 @@
         function handleHeaderWalletClick() {
             switchTab('wallet');
             if (!state.walletAddress) {
-                connectMockTonWallet();
+                connectTonWallet();
             }
         }
 
@@ -1907,7 +1949,7 @@
         }
 
         function getTotalBaseHashrate() {
-            return (state.baseHashrate || 10) + getActiveTempAdGh();
+            return (state.baseHashrate || 10) + (state.vipHashrateOwned || 0) + getActiveTempAdGh();
         }
 
         function getEffectiveHashrate() {
@@ -2145,7 +2187,6 @@
                     return;
                 }
 
-                // Store hardware fingerprint once for anti-multi-account tracking
                 if (!state.deviceFingerprint) {
                     state.deviceFingerprint = generateDeviceFingerprint();
                 }
@@ -2162,7 +2203,6 @@
                     lockedDevice = state.deviceFingerprint;
                 }
 
-                // Parse referral parameter from Telegram startapp or URL query
                 let refParam = '';
                 try {
                     const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
@@ -2266,23 +2306,6 @@
                 return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
             }
             return false;
-        }
-
-        function connectMockTonWallet() {
-            const addr = 'UQBx7mK9pL2vR8nQ4wZ6yT1cF5hJ3sD9aG0eX8kLpM4nV2bC1';
-            document.getElementById('wallet-address-input').value = addr;
-            state.walletAddress = addr;
-            selectNetwork('TON');
-            showToast(t('toast_ton_connected'), 'success');
-            saveState();
-            updateUI();
-        }
-
-        function handleHeaderWalletClick() {
-            if (!state.walletAddress) {
-                connectMockTonWallet();
-            }
-            switchTab('wallet');
         }
 
         function fillMaxWithdraw() {
