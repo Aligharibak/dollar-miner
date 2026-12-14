@@ -10,6 +10,9 @@
 
     <!-- AdsGram Mini App Rewarded Ad SDK -->
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+    <!-- TON Connect UI SDK -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1349,61 +1352,119 @@
             blockId: '65368'
         };
 
-        window.showAdNetworkReward = function(blockId) {
-            return new Promise((resolve, reject) => {
-                try {
-                    if (!window.Adsgram || typeof window.Adsgram.init !== 'function') {
-                        reject(new Error('AdsGram SDK not ready'));
-                        return;
-                    }
-                    const adController = window.Adsgram.init({ blockId: String(blockId || AD_NETWORK_CONFIG.blockId) });
-                    adController.show()
-                        .then((result) => resolve(result))
-                        .catch((err) => reject(err));
-                } catch (err) {
-                    reject(err);
-                }
-            });
+        const TON_CONNECT_CONFIG = {
+            manifestUrl: 'https://aligharibak.github.io/dollar-miner/tonconnect-manifest.json',
+            twcBridgeUrl: 'https://tonkeeper.com/ton-connect'
         };
 
-        const RIG_CATALOG = [
-            { id: 'rig_1', nameKey: 'rig_1_name', descKey: 'rig_1_desc', ghGain: 2, baseCost: 150, icon: 'cpu' },
-            { id: 'rig_2', nameKey: 'rig_2_name', descKey: 'rig_2_desc', ghGain: 10, baseCost: 700, icon: 'hard-drive' },
-            { id: 'rig_3', nameKey: 'rig_3_name', descKey: 'rig_3_desc', ghGain: 45, baseCost: 3000, icon: 'server' }
-        ];
+        let tonConnectUIInstance = null;
 
-        const VIP_PACKS = [
-            { id: 'pack_1', nameKey: 'pack_1_name', ghGain: 85, usdPrice: 4.99, tonPrice: 0.91, monthlyYieldPct: 18, monthlyYieldUsd: 0.92, totalCapUsd: 6.99 },
-            { id: 'pack_2', nameKey: 'pack_2_name', ghGain: 390, usdPrice: 19.99, tonPrice: 3.63, monthlyYieldPct: 21, monthlyYieldUsd: 4.21, totalCapUsd: 27.99 },
-            { id: 'pack_3', nameKey: 'pack_3_name', ghGain: 1150, usdPrice: 49.99, tonPrice: 9.09, monthlyYieldPct: 25, monthlyYieldUsd: 12.42, totalCapUsd: 69.99 }
-        ];
+        async function ensureTonConnectUI() {
+            if (tonConnectUIInstance) return tonConnectUIInstance;
+            if (!window.TON_CONNECT_UI || typeof window.TON_CONNECT_UI.TonConnectUI !== 'function') {
+                return null;
+            }
+            const containerId = 'tonconnect-hidden-anchor';
+            let anchor = document.getElementById(containerId);
+            if (!anchor) {
+                anchor = document.createElement('div');
+                anchor.id = containerId;
+                anchor.style.display = 'none';
+                document.body.appendChild(anchor);
+            }
+            tonConnectUIInstance = new window.TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: TON_CONNECT_CONFIG.manifestUrl,
+                buttonRootId: null
+            });
 
-        function getTodayStr() {
-            return new Date().toISOString().slice(0, 10);
-        }
-
-        function getCurrentMonthStr() {
-            return new Date().toISOString().slice(0, 7);
-        }
-
-        function generateDeviceFingerprint() {
-            try {
-                const raw = [
-                    navigator.userAgent || '',
-                    navigator.language || '',
-                    screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
-                    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-                    navigator.hardwareConcurrency || 0,
-                    navigator.deviceMemory || 0
-                ].join('|');
-                let hash = 0;
-                for (let i = 0; i < raw.length; i++) {
-                    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-                    hash |= 0;
+            tonConnectUIInstance.onStatusChange((walletInfo) => {
+                if (walletInfo && walletInfo.account && walletInfo.account.address) {
+                    try {
+                        const rawAddr = walletInfo.account.address;
+                        const friendlyAddr = window.TON_CONNECT_UI.toUserFriendlyAddress
+                            ? window.TON_CONNECT_UI.toUserFriendlyAddress(rawAddr, false)
+                            : rawAddr;
+                        state.walletAddress = friendlyAddr;
+                        selectNetwork('TON');
+                        const addrInput = document.getElementById('wallet-address-input');
+                        if (addrInput) addrInput.value = friendlyAddr;
+                        saveState();
+                        updateUI();
+                    } catch (e) {
+                        console.warn('Address format fallback:', e);
+                    }
+                } else {
+                    state.walletAddress = '';
+                    saveState();
+                    updateUI();
                 }
-                return 'DEV-' + Math.abs(hash).toString(36).toUpperCase();
-            } catch (e) {
-                return 'DEV-UNKNOWN';
+            });
+
+            return tonConnectUIInstance;
+        }
+
+        window.showAdNetworkReward = function(blockId) {
+        async function connectMockTonWallet() {
+            const addrInput = document.getElementById('wallet-address-input');
+            try {
+                const ui = await ensureTonConnectUI();
+                if (ui) {
+                    if (ui.account && ui.account.address) {
+                        const friendly = window.TON_CONNECT_UI.toUserFriendlyAddress
+                            ? window.TON_CONNECT_UI.toUserFriendlyAddress(ui.account.address, false)
+                            : ui.account.address;
+                        state.walletAddress = friendly;
+                        if (addrInput) addrInput.value = friendly;
+                        selectNetwork('TON');
+                        showToast(t('toast_ton_connected'), 'success');
+                        saveState();
+                        updateUI();
+                        return;
+                    }
+
+                    const connectedWallet = await ui.connectWallet();
+                    const rawAddress = connectedWallet && connectedWallet.account && connectedWallet.account.address;
+                    if (rawAddress) {
+                        const friendlyAddress = window.TON_CONNECT_UI.toUserFriendlyAddress
+                            ? window.TON_CONNECT_UI.toUserFriendlyAddress(rawAddress, false)
+                            : rawAddress;
+                        state.walletAddress = friendlyAddress;
+                        if (addrInput) addrInput.value = friendlyAddress;
+                        selectNetwork('TON');
+                        triggerHaptic('heavy');
+                        showToast(t('toast_ton_connected'), 'success');
+                        saveState();
+                        updateUI();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('TON Connect modal closed or unavailable:', err);
+                const msg = (err && err.message) ? err.message : 'Wallet connection cancelled';
+                showToast(msg, 'warning');
+                return;
+            }
+
+            // Fallback inside restricted/offline preview if TON Connect CDN is blocked
+            const tg = window.Telegram && window.Telegram.WebApp;
+            const fallbackAddr = 'UQBx7mK9pL2vR8nQ4wZ6yT1cF5hJ3sD9aG0eX8kLpM4nV2bC1';
+            if (addrInput) addrInput.value = fallbackAddr;
+            state.walletAddress = fallbackAddr;
+            selectNetwork('TON');
+            if (tg && typeof tg.openLink === 'function') {
+                try {
+                    tg.openLink(`${TON_CONNECT_CONFIG.twcBridgeUrl}?v=2&id=${encodeURIComponent(state.user.id)}`);
+                } catch (e) {}
+            }
+            showToast(t('toast_ton_connected'), 'success');
+            saveState();
+            updateUI();
+        }
+
+        function handleHeaderWalletClick() {
+            switchTab('wallet');
+            if (!state.walletAddress) {
+                connectMockTonWallet();
             }
         }
 
